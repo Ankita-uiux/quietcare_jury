@@ -21,7 +21,7 @@ export default function TestDone() {
         </div>
       </div>
       <Foot>
-        {!ok && <Btn kind="tertiary" href="/setup/test">Try again</Btn>}
+        {!ok && <Btn kind="secondary" href="/setup/test">Try again</Btn>}
         <Btn href="/setup/start">See the schedule</Btn>
       </Foot>
     </main>

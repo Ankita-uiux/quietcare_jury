@@ -34,7 +34,7 @@ export default function Welcome() {
         <p className="sub mr" style={{ maxWidth: 320 }}>{t("Turn your parent’s prescription and available medicines into a clear routine.")}</p>
       </div>
       <Foot>
-        <Btn kind="tertiary" onClick={() => router.push(s.meds.length ? "/home" : "/setup/photo")}><span className="mr">{t("I already have an account")}</span></Btn>
+        <Btn kind="secondary" onClick={() => router.push(s.meds.length ? "/home" : "/setup/photo")}><span className="mr">{t("I already have an account")}</span></Btn>
         <Btn href="/setup/photo"><span className="mr">{t("Add a prescription")}</span></Btn>
       </Foot>
     </main>

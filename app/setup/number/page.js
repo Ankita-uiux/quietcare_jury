@@ -35,7 +35,7 @@ export default function SaveNumber() {
         </div>
       </div>
       <Foot>
-        <Btn kind="tertiary" onClick={() => { update({ numberSaved: true }); router.push("/setup/test"); }}>I’ve saved it</Btn>
+        <Btn kind="secondary" onClick={() => { update({ numberSaved: true }); router.push("/setup/test"); }}>I’ve saved it</Btn>
         <Btn onClick={send}>Send contact to {s.parent.name || "them"}</Btn>
       </Foot>
     </main>

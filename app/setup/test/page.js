@@ -28,7 +28,7 @@ export default function TestCall() {
         <button className="link" style={{ alignSelf: "flex-start", fontSize: 14 }} onClick={realCall}>Ring their real phone instead</button>
       </div>
       <Foot>
-        <Btn kind="tertiary" onClick={() => { update({ testCall: { at: null, result: "scheduled" } }); router.push("/setup/start"); }}>Call at the next meal{next ? ` · ${fmtTime(next)}` : ""}</Btn>
+        <Btn kind="secondary" onClick={() => { update({ testCall: { at: null, result: "scheduled" } }); router.push("/setup/start"); }}>Call at the next meal{next ? ` · ${fmtTime(next)}` : ""}</Btn>
         <Btn onClick={() => router.push(`/call?slot=${slot}&test=1&back=/setup/test-done`)}>Call {s.parent.name || "them"} now</Btn>
       </Foot>
     </main>
