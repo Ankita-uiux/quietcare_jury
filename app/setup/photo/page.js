@@ -97,9 +97,11 @@ export default function AddPhotos() {
               </div>
             ))}
             {photos.length < 6 && (
-              <button onClick={() => open(false)} style={{ height: 180, borderRadius: 20, border: "2px dashed var(--lilac)", background: "var(--plum-tint)", color: "var(--plum)", fontWeight: 600, fontSize: 16, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer" }}>
-                <Icon name="plus" size={28} /> {t("Add another")}
-              </button>
+              <div style={{ height: 180, borderRadius: 20, border: "2px dashed var(--lilac)", background: "var(--plum-tint)", display: "flex", flexDirection: "column", justifyContent: "center", gap: 8, padding: 12 }}>
+                <span style={{ color: "var(--plum)", fontWeight: 600, fontSize: 15, textAlign: "center" }}>{t("Add another")}</span>
+                <button onClick={() => open(false)} className="btn btn-secondary btn-small" style={{ width: "100%", gap: 6 }}><Icon name="camera" size={18} /> {t("Camera")}</button>
+                <button onClick={() => open(true)} className="btn btn-secondary btn-small" style={{ width: "100%", gap: 6 }}><Icon name="plus" size={18} /> {t("Gallery")}</button>
+              </div>
             )}
           </div>
         ) : (
@@ -116,7 +118,6 @@ export default function AddPhotos() {
                 <span className="small">{t("Strips flat, names up · optional")}</span>
               </div>
             </div>
-            <p className="small" style={{ margin: 0 }}>{t("Both fit in one photo? That works too.")}</p>
           </>
         )}
         {err && <p className="err" role="alert">{err}</p>}
