@@ -42,7 +42,7 @@ export default function Check() {
         {meds.map((m) => {
           const unclear = m.unclear && !m.confirmed;
           return (
-          <div key={m.id} className="card" style={{ display: "flex", flexDirection: "column", gap: 10, outline: unclear ? "2px solid var(--alert)" : m.confirmed ? "2px solid var(--plum)" : "none" }}>
+          <div key={m.id} className="card" style={{ display: "flex", flexDirection: "column", gap: 10, outline: unclear ? "2px solid var(--alert)" : "none" }}>
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
               <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 8 }}>
                 <div style={{ fontSize: 19, fontWeight: 700 }}>{m.name}</div>
