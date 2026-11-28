@@ -92,9 +92,11 @@ export default function Strips() {
       <Foot>
         {!s.stripsPhoto ? (
           <>
-            <button className="link" style={{ alignSelf: "center", textDecoration: "none", color: "var(--ink-2)" }} onClick={() => router.push("/setup/about")}>{t("I’ll do this later")}</button>
-            <Btn kind="secondary" onClick={() => { input.current.removeAttribute("capture"); input.current.click(); input.current.setAttribute("capture", "environment"); }}>{t("Choose from gallery")}</Btn>
-            <Btn onClick={() => input.current?.click()}><Icon name="camera" color="#fff" /> Take photo</Btn>
+            <div className="grid2">
+              <Btn kind="secondary" onClick={() => { input.current.removeAttribute("capture"); input.current.click(); input.current.setAttribute("capture", "environment"); }}><Icon name="gallery" /> Gallery</Btn>
+              <Btn onClick={() => input.current?.click()}><Icon name="camera" color="#fff" /> Camera</Btn>
+            </div>
+            <Btn kind="tertiary" onClick={() => router.push(s.callsStarted ? "/home" : "/setup/about")}>{t("I’ll do this later")}</Btn>
           </>
         ) : !busy && (
           <Btn onClick={() => router.push(s.callsStarted ? "/home" : "/setup/about")}>{found.length < daily.length ? "Continue anyway" : "Counts look right"}</Btn>

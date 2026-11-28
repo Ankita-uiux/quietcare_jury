@@ -79,8 +79,10 @@ export default function NewRx() {
         <input ref={input} type="file" accept="image/*" capture="environment" hidden onChange={onFile} />
       </div>
       <Foot>
-        <Btn kind="secondary" onClick={() => { input.current.removeAttribute("capture"); input.current.click(); input.current.setAttribute("capture", "environment"); }}>Choose from gallery</Btn>
-        <Btn onClick={() => input.current?.click()}><Icon name="camera" color="#fff" /> Take photo</Btn>
+        <div className="grid2">
+          <Btn kind="secondary" onClick={() => { input.current.removeAttribute("capture"); input.current.click(); input.current.setAttribute("capture", "environment"); }}><Icon name="gallery" /> Gallery</Btn>
+          <Btn onClick={() => input.current?.click()}><Icon name="camera" color="#fff" /> Camera</Btn>
+        </div>
       </Foot>
     </main>
   );
