@@ -45,14 +45,17 @@ export default function Check() {
           <div key={m.id} className="card" style={{ display: "flex", flexDirection: "column", gap: 10, outline: unclear ? "2px solid var(--alert)" : "none" }}>
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
               <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 8 }}>
-                <div style={{ fontSize: 19, fontWeight: 700 }}>{m.name}</div>
+                <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
+                  <span style={{ fontSize: 19, fontWeight: 700 }}>{m.name}</span>
+                  <button onClick={() => setPurpose(m.id)} aria-label={`What is ${m.name} for?`} style={{ width: 40, height: 40, margin: "-8px 0", border: 0, background: "none", display: "grid", placeItems: "center", cursor: "pointer", color: "var(--plum)" }}><Icon name="info" size={20} /></button>
+                </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {m.sos ? <span className="small">{patternText(m)}</span> : SLOTS.filter((sl) => m.slots?.[sl]).map((sl) => <TimeChip key={sl} slot={sl} n={m.slots[sl]} food={m.food} />)}
                 </div>
                 <div className="small" style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                   {!m.sos && <span>{m.days} days</span>}
                   {showStock && <span style={{ color: m.stock != null ? "var(--ink-2)" : "var(--alert)" }}>{m.stock != null ? `✓ ${m.stock} in your photo` : "Not in photo"}</span>}
-                  <button className="link" style={{ fontSize: 13, padding: 0 }} onClick={() => setPurpose(m.id)}>What’s it for?</button>
+                  
                   <button className="link" style={{ fontSize: 13, padding: 0, color: "var(--ink-2)" }} onClick={() => setEdit({ ...m })}>Edit</button>
                 </div>
               </div>
