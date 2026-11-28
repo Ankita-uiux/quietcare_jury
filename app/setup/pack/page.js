@@ -38,13 +38,14 @@ export default function Pack() {
         <h1>Fill the {SLOT[p.slot].en.toLowerCase()} pouch</h1>
         <p className="sub">Pick up the highlighted strips. Put them in the {SLOT[p.slot].mr} pouch.</p>
 
-        {photo && boxes.length > 0 ? (
+        {photo ? (
           <div style={{ position: "relative", borderRadius: 20, overflow: "hidden", background: "#1B1A19" }}>
-            <img src={photo} alt="Your medicines, with the ones for this pouch highlighted" style={{ width: "100%", display: "block", opacity: 0.25 }} />
+            <img src={photo} alt="Your medicines, with the ones for this pouch highlighted" style={{ width: "100%", display: "block", opacity: boxes.length ? 0.25 : 0.6 }} />
             {p.items.map((it, k) => {
               const b = meds[it.id]?.stripBox; if (!b) return null;
               return <Spot key={it.id} src={photo} box={b} n={k + 1} done={!!done[it.id]} />;
             })}
+            {boxes.length === 0 && <div style={{ position: "absolute", left: 12, right: 12, bottom: 12, background: "rgba(255,255,255,.95)", borderRadius: 12, padding: "10px 12px", fontSize: 14 }}>These medicines aren’t in your photo. Find them by name below.</div>}
           </div>
         ) : (
           <div style={{ maxWidth: 300 }}><LabelCard slot={p.slot} meds={s.meds} parent={s.parent} compact /></div>
