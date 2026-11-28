@@ -47,7 +47,7 @@ export default function Strips() {
 
   return (
     <main className="screen">
-      <TopBar step={2} />
+      <TopBar />
       <div className="body">
         {!s.stripsPhoto && !busy ? (
           <>
@@ -97,7 +97,7 @@ export default function Strips() {
             <Btn onClick={() => input.current?.click()}><Icon name="camera" color="#fff" /> Take photo</Btn>
           </>
         ) : !busy && (
-          <Btn onClick={() => router.push("/setup/about")}>{found.length < daily.length ? "Continue anyway" : "Counts look right"}</Btn>
+          <Btn onClick={() => router.push(s.callsStarted ? "/home" : "/setup/about")}>{found.length < daily.length ? "Continue anyway" : "Counts look right"}</Btn>
         )}
       </Foot>
 

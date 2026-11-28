@@ -63,6 +63,13 @@ export default function Home() {
             <span className="grow"><div style={{ fontWeight: 600 }}>{pouchDays == null ? "Pouches not packed yet" : `Pouches last ${pouchDays} more days`}</div><div className="small">{pouchDays == null ? "Calls will name each strip" : `Pack again by ${niceDate(addDays(s.pouches.packedUntil, -1))}`}</div></span>
             <Icon name="chev" color="var(--ink-3)" />
           </Link>
+          {!s.meds.some((m) => m.stock != null) && (
+            <Link href="/setup/strips" className="row" style={{ textDecoration: "none" }}>
+              <img src="/img/photo-strips.jpg" alt="" width={52} height={52} style={{ borderRadius: 14, objectFit: "cover" }} />
+              <span className="grow"><div style={{ fontWeight: 600 }}>Add a photo of the medicines</div><div className="small">So calls can say how each strip looks</div></span>
+              <Icon name="chev" color="var(--ink-3)" />
+            </Link>
+          )}
           {lowStock && (
             <Link href="/refill" className="row" style={{ textDecoration: "none" }}>
               <img src="/img/stock.jpg" alt="" width={52} height={52} style={{ borderRadius: 14, objectFit: "cover" }} />

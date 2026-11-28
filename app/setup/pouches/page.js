@@ -33,7 +33,7 @@ export default function Pouches() {
 
   return (
     <main className="screen">
-      <TopBar step={4} />
+      <TopBar step={3} />
       <div className="body">
         <h1>{t("Make the pouches")}</h1>
         <p className="sub">About 20 min · {n} zip pouches · scissors</p>

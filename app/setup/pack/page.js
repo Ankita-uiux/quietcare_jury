@@ -34,10 +34,10 @@ export default function Pack() {
       <TopBar right={<span className="small" style={{ minWidth: 92, textAlign: "right" }}>Medicine {i + 1} of {steps.length}</span>} />
       <div className="body">
         <div style={{ position: "relative", borderRadius: 20, overflow: "hidden", background: "#1B1A19", height: 230 }}>
-          {s.stripsPhoto ? (
+          {(med?.stripImg != null ? s.photos?.[med.stripImg]?.src : s.stripsPhoto) ? (
             <>
-              <img src={s.stripsPhoto} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", opacity: med?.stripBox ? 0.28 : 0.9 }} />
-              {med?.stripBox && <Spot src={s.stripsPhoto} box={med.stripBox} />}
+              <img src={s.photos?.[med?.stripImg]?.src || s.stripsPhoto} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", opacity: med?.stripBox ? 0.28 : 0.9 }} />
+              {med?.stripBox && <Spot src={s.photos?.[med?.stripImg]?.src || s.stripsPhoto} box={med.stripBox} />}
             </>
           ) : (
             <img src="/img/fill-pouch.jpg" alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />

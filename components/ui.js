@@ -39,7 +39,7 @@ export function Icon({ name, size = 22, color, style }) {
   );
 }
 
-export function TopBar({ step, total = 5, back = true, right }) {
+export function TopBar({ step, total = 4, back = true, right }) {
   const router = useRouter();
   return (
     <div className="topbar">

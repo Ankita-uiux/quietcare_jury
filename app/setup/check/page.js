@@ -33,6 +33,7 @@ export default function Check() {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 18, fontWeight: 600 }}>{m.name}{m.strength && !m.name.includes(m.strength.replace(/\s*mg/i, "")) ? ` ${m.strength}` : ""}</div>
                 <div className="sub" style={{ fontSize: 15 }}>{patternText(m)} · {m.sos ? "as needed" : `${m.days} days`}</div>
+                {s.stripsPhoto && <div className="small" style={{ display: "flex", gap: 4, alignItems: "center", color: m.stock != null ? "var(--ink-2)" : "var(--alert)" }}>{m.stock != null ? <><Icon name="check" size={14} />{m.stock} tablets in your photo{m.substitute ? ` · different brand: ${m.printedName}` : ""}</> : "Not in your medicines photo"}</div>}
                 <div style={{ display: "flex", gap: 16, marginTop: 2 }}>
                   <button className="link" onClick={() => setPurpose(m.id)}>What’s it for?</button>
                   <button className="link" style={{ color: "var(--ink-2)" }} onClick={() => setEdit({ ...m })}>Edit</button>
@@ -47,7 +48,7 @@ export default function Check() {
             {m.unclear && !m.confirmed && (
               <div className="warn">
                 <div style={{ display: "flex", gap: 8, alignItems: "center", color: "var(--alert)", fontWeight: 600 }}><Icon name="alert" size={18} /> {cap(m.unclear.field || "This line")} unclear</div>
-                {s.rx?.photo && m.box && <CropView src={s.rx.photo} box={m.box} rotation={s.rx.rotation || 0} height={70} />}
+                {(s.photos?.[m.img]?.src || s.rx?.photo) && m.box && <CropView src={s.photos?.[m.img]?.src || s.rx.photo} box={m.box} rotation={s.photos?.[m.img]?.rotation ?? s.rx.rotation ?? 0} height={70} />}
                 <Btn kind="secondary" onClick={() => setFix(m.id)}>Fix this line</Btn>
               </div>
             )}
@@ -60,7 +61,7 @@ export default function Check() {
         </button>
       </div>
       <Foot>
-        <Btn disabled={open.length > 0} onClick={() => router.push("/setup/strips")}>
+        <Btn disabled={open.length > 0} onClick={() => router.push("/setup/about")}>
           {open.length ? `${open.length} left to check` : `Confirm ${meds.length} medicine${meds.length === 1 ? "" : "s"}`}
         </Btn>
       </Foot>
@@ -72,7 +73,7 @@ export default function Check() {
           return (
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <h2>{m.unclear.question}</h2>
-              {s.rx?.photo && m.box && <CropView src={s.rx.photo} box={m.box} rotation={s.rx.rotation || 0} height={90} />}
+              {(s.photos?.[m.img]?.src || s.rx?.photo) && m.box && <CropView src={s.photos?.[m.img]?.src || s.rx.photo} box={m.box} rotation={s.photos?.[m.img]?.rotation ?? s.rx.rotation ?? 0} height={90} />}
               {m.unclear.weRead && <p className="small" style={{ margin: 0 }}>{m.unclear.weRead}</p>}
               <div className="list">
                 {(m.unclear.options || []).map((o) => (

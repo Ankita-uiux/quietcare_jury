@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { TopBar, Btn, Foot, Icon, photoToPayload, Spinner, readJson } from "@/components/ui";
 import { setState } from "@/lib/store";
 
-const STEPS = ["Reading the medicines", "Reading strengths and timings", "Checking for unclear lines"];
+const STEPS = ["Sorting your photos", "Reading the prescription", "Matching your strips", "Checking for unclear lines"];
 
-export default function PrescriptionPhoto() {
+export default function AddPhotos() {
   const t = useT();
   const input = useRef(null);
   const router = useRouter();
-  const [pages, setPages] = useState([]); // [{data,mime,preview}]
+  const [photos, setPhotos] = useState([]); // [{data,mime,preview}]
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
   const [err, setErr] = useState("");
@@ -21,25 +21,41 @@ export default function PrescriptionPhoto() {
     e.target.value = "";
     if (!files.length) return;
     const out = [];
-    for (const f of files) out.push(await photoToPayload(f, 1600, 1400));
-    setPages((p) => [...p, ...out].slice(0, 4));
+    for (const f of files) out.push(await photoToPayload(f, 1600, 1200));
+    setPhotos((p) => [...p, ...out].slice(0, 6));
     setErr("");
   }
+  const open = (gallery) => {
+    const el = input.current;
+    if (gallery) el.removeAttribute("capture"); else el.setAttribute("capture", "environment");
+    el.click();
+  };
 
   async function read() {
     setBusy(true); setErr(""); setStep(0);
-    const t1 = setTimeout(() => setStep(1), 3500), t2 = setTimeout(() => setStep(2), 9000);
+    const timers = [3000, 9000, 16000].map((ms, i) => setTimeout(() => setStep(i + 1), ms));
     try {
-      const res = await fetch("/api/read-prescription", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: pages.map(({ data, mime }) => ({ data, mime })) }) });
+      const res = await fetch("/api/read-photos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: photos.map(({ data, mime }) => ({ data, mime })) }) });
       const json = await readJson(res);
-      if (!res.ok) throw new Error(json.error || "Could not read the photo.");
-      if (!json.meds?.length) throw new Error("No medicines found. Try a clearer, closer photo in good light.");
-      setState((s) => ({ ...s, rx: { doctor: json.doctor, clinic: json.clinic, date: json.date, patient: json.patient, photo: pages[0].preview, rotation: json.rotation || 0, model: json.model }, meds: json.meds }));
+      if (!res.ok || json.error) throw new Error(json.error || "Could not read the photos.");
+      if (!json.meds?.length) throw new Error("No prescription found. Add a clear photo of the prescription page.");
+      const rot = Object.fromEntries((json.photos || []).map((p) => [p.index, p.rotation]));
+      const kinds = Object.fromEntries((json.photos || []).map((p) => [p.index, p.kind]));
+      const rxIdx = photos.findIndex((_, i) => kinds[i] === "prescription" || kinds[i] === "both");
+      const stIdx = photos.findIndex((_, i) => kinds[i] === "medicines" || kinds[i] === "both");
+      setState((s) => ({
+        ...s,
+        photos: photos.map((p, i) => ({ src: p.preview, rotation: rot[i] || 0, kind: kinds[i] || "other" })),
+        rx: { doctor: json.doctor, clinic: json.clinic, date: json.date, patient: json.patient, photo: photos[Math.max(0, rxIdx)].preview, rotation: rot[Math.max(0, rxIdx)] || 0, model: json.model },
+        stripsPhoto: stIdx >= 0 ? photos[stIdx].preview : null,
+        extras: json.extras || [],
+        meds: json.meds,
+      }));
       router.push("/setup/check");
     } catch (e) {
       setErr(String(e.message || e));
       setBusy(false);
-    } finally { clearTimeout(t1); clearTimeout(t2); }
+    } finally { timers.forEach(clearTimeout); }
   }
 
   if (busy) {
@@ -47,13 +63,15 @@ export default function PrescriptionPhoto() {
       <main className="screen">
         <TopBar back={false} />
         <div className="body">
-          <img src={pages[0].preview} alt="Your prescription" className="photo" style={{ height: 260 }} />
-          <h1>{t("Reading the prescription")}</h1>
+          <div style={{ display: "grid", gridTemplateColumns: photos.length > 1 ? "1fr 1fr" : "1fr", gap: 8 }}>
+            {photos.slice(0, 4).map((p, i) => <img key={i} src={p.preview} alt="" className="photo" style={{ height: photos.length > 1 ? 140 : 260 }} />)}
+          </div>
+          <h1>{t("Reading your photos")}</h1>
           <div className="card" style={{ display: "flex", flexDirection: "column", gap: 14 }} aria-live="polite">
-            {STEPS.map((t, i) => (
-              <div key={t} style={{ display: "flex", gap: 12, alignItems: "center", color: i > step ? "var(--ink-3)" : "var(--ink)" }}>
+            {STEPS.map((x, i) => (
+              <div key={x} style={{ display: "flex", gap: 12, alignItems: "center", color: i > step ? "var(--ink-3)" : "var(--ink)" }}>
                 {i < step ? <span className="check"><Icon name="check" size={14} color="#fff" /></span> : i === step ? <Spinner /> : <span className="dot" />}
-                <span style={{ fontSize: 16 }}>{t}</span>
+                <span style={{ fontSize: 16 }}>{x}</span>
               </div>
             ))}
           </div>
@@ -64,44 +82,53 @@ export default function PrescriptionPhoto() {
 
   return (
     <main className="screen">
-      <TopBar step={1} />
+      <TopBar step={1} total={4} />
       <div className="body">
-        <h1>{t("Photo of the prescription")}</h1>
-        <p className="sub">{t("Fit the whole page. Good light, no shadow.")}</p>
-        {pages.length ? (
-          <div style={{ display: "grid", gridTemplateColumns: pages.length > 1 ? "1fr 1fr" : "1fr", gap: 10 }}>
-            {pages.map((p, i) => (
+        <h1>{t("Add photos")}</h1>
+        <p className="sub">{t("The prescription, and the medicines you bought. Any order.")}</p>
+        {photos.length ? (
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            {photos.map((p, i) => (
               <div key={i} style={{ position: "relative" }}>
-                <img src={p.preview} alt={`Page ${i + 1}`} className="photo" style={{ height: pages.length > 1 ? 200 : 360, objectFit: "contain", background: "#fff" }} />
-                <button className="iconbtn" aria-label={`Remove page ${i + 1}`} onClick={() => setPages((ps) => ps.filter((_, j) => j !== i))} style={{ position: "absolute", top: 8, right: 8, width: 36, height: 36 }}>
+                <img src={p.preview} alt={`Photo ${i + 1}`} className="photo" style={{ height: 180, objectFit: "cover" }} />
+                <button className="iconbtn" aria-label={`Remove photo ${i + 1}`} onClick={() => setPhotos((ps) => ps.filter((_, j) => j !== i))} style={{ position: "absolute", top: 8, right: 8, width: 36, height: 36 }}>
                   <Icon name="close" size={18} />
                 </button>
               </div>
             ))}
+            {photos.length < 6 && (
+              <button onClick={() => open(false)} style={{ height: 180, borderRadius: 20, border: "2px dashed var(--lilac)", background: "var(--plum-tint)", color: "var(--plum)", fontWeight: 600, fontSize: 16, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer" }}>
+                <Icon name="plus" size={28} /> {t("Add another")}
+              </button>
+            )}
           </div>
         ) : (
-          <button onClick={() => input.current?.click()} className="hero" style={{ height: 300, border: "2px dashed var(--lilac)", cursor: "pointer" }}>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-              <img src="/img/rx.jpg" alt="" style={{ height: 180, borderRadius: 16 }} />
-              <span style={{ fontWeight: 600, color: "var(--plum)" }}>Tap to take a photo</span>
+          <>
+            <div className="grid2">
+              <div className="card" style={{ padding: 10, display: "flex", flexDirection: "column", gap: 8 }}>
+                <div className="hero" style={{ height: 130 }}><img src="/img/rx.jpg" alt="" /></div>
+                <b style={{ fontSize: 15 }}>{t("Prescription")}</b>
+                <span className="small">{t("Every page")}</span>
+              </div>
+              <div className="card" style={{ padding: 10, display: "flex", flexDirection: "column", gap: 8 }}>
+                <div className="hero" style={{ height: 130 }}><img src="/img/photo-strips.jpg" alt="" /></div>
+                <b style={{ fontSize: 15 }}>{t("Medicines you bought")}</b>
+                <span className="small">{t("Strips flat, names up · optional")}</span>
+              </div>
             </div>
-          </button>
-        )}
-        {pages.length > 0 && pages.length < 4 && (
-          <button className="link" onClick={() => input.current?.click()} style={{ alignSelf: "flex-start", display: "flex", gap: 6, alignItems: "center", textDecoration: "none" }}>
-            <Icon name="plus" size={18} /> Add another page
-          </button>
+            <p className="small" style={{ margin: 0 }}>{t("Both fit in one photo? That works too.")}</p>
+          </>
         )}
         {err && <p className="err" role="alert">{err}</p>}
         <input ref={input} type="file" accept="image/*" capture="environment" multiple hidden onChange={onFile} />
       </div>
       <Foot>
-        {pages.length ? (
-          <Btn onClick={read}>{pages.length > 1 ? `Read ${pages.length} pages` : t("Read prescription")}</Btn>
+        {photos.length ? (
+          <Btn onClick={read}>{t("Read")} {photos.length} {photos.length === 1 ? t("photo") : t("photos")}</Btn>
         ) : (
           <>
-            <Btn kind="secondary" onClick={() => { input.current.removeAttribute("capture"); input.current.click(); input.current.setAttribute("capture", "environment"); }}>{t("Choose from gallery")}</Btn>
-            <Btn onClick={() => input.current?.click()}><Icon name="camera" color="#fff" /> Take photo</Btn>
+            <Btn kind="secondary" onClick={() => open(true)}>{t("Choose from gallery")}</Btn>
+            <Btn onClick={() => open(false)}><Icon name="camera" color="#fff" /> {t("Take photos")}</Btn>
           </>
         )}
       </Foot>

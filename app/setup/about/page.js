@@ -25,7 +25,7 @@ export default function About() {
 
   return (
     <main className="screen">
-      <TopBar step={3} />
+      <TopBar step={2} />
       <div className="body">
         <h1>{p.name.trim() ? `About ${p.name.trim()}` : t("About your parent")}</h1>
 

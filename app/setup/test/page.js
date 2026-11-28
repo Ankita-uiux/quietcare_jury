@@ -20,7 +20,7 @@ export default function TestCall() {
 
   return (
     <main className="screen">
-      <TopBar step={5} />
+      <TopBar step={4} />
       <div className="body">
         <div className="hero" style={{ height: 200 }}><img src="/img/phone.jpg" alt="" /></div>
         <h1>Is {name} with you?</h1>
