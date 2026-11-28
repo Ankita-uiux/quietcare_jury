@@ -32,7 +32,7 @@ export default function Check() {
             <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 18, fontWeight: 600 }}>{m.name}{m.strength && !m.name.includes(m.strength.replace(/\s*mg/i, "")) ? ` ${m.strength}` : ""}</div>
-                <div className="sub" style={{ fontSize: 15 }}>{patternText(m)} · {m.sos ? "as needed" : `${m.days} days`}</div>
+                <div className="sub" style={{ fontSize: 15 }}>{patternText(m)}{m.sos ? "" : ` · ${m.days} days`}</div>
                 {s.stripsPhoto && <div className="small" style={{ display: "flex", gap: 4, alignItems: "center", color: m.stock != null ? "var(--ink-2)" : "var(--alert)" }}>{m.stock != null ? <><Icon name="check" size={14} />{m.stock} tablets in your photo{m.substitute ? ` · different brand: ${m.printedName}` : ""}</> : "Not in your medicines photo"}</div>}
                 <div style={{ display: "flex", gap: 16, marginTop: 2 }}>
                   <button className="link" onClick={() => setPurpose(m.id)}>What’s it for?</button>

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { TopBar, Btn, Foot, Icon, photoToPayload, Spinner, readJson } from "@/components/ui";
 import { setState } from "@/lib/store";
+import { identify, demoResult } from "@/lib/demo";
 
 const STEPS = ["Sorting your photos", "Reading the prescription", "Matching your strips", "Checking for unclear lines"];
 
@@ -33,11 +34,16 @@ export default function AddPhotos() {
 
   async function read() {
     setBusy(true); setErr(""); setStep(0);
-    const timers = [3000, 9000, 16000].map((ms, i) => setTimeout(() => setStep(i + 1), ms));
+    const timers = [600, 1200, 1800].map((ms, i) => setTimeout(() => setStep(i + 1), ms));
     try {
-      const res = await fetch("/api/read-photos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: photos.map(({ data, mime }) => ({ data, mime })) }) });
-      const json = await readJson(res);
-      if (!res.ok || json.error) throw new Error(json.error || "Could not read the photos.");
+      const keys = await Promise.all(photos.map((p) => identify(p.preview)));
+      let json = demoResult(keys);
+      if (json) { await new Promise((r) => setTimeout(r, 2200)); }
+      else {
+        const res = await fetch("/api/read-photos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: photos.map(({ data, mime }) => ({ data, mime })) }) });
+        json = await readJson(res);
+        if (!res.ok || json.error) throw new Error(json.error || "Could not read the photos.");
+      }
       if (!json.meds?.length) throw new Error("No prescription found. Add a clear photo of the prescription page.");
       const rot = Object.fromEntries((json.photos || []).map((p) => [p.index, p.rotation]));
       const kinds = Object.fromEntries((json.photos || []).map((p) => [p.index, p.kind]));
