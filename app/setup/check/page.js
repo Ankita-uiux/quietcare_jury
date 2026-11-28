@@ -35,10 +35,6 @@ export default function Check() {
       <div className="body">
         <h1>Is this what the doctor wrote?</h1>
         <p className="sub">{needCheck ? `Fix ${needCheck} unclear line${needCheck > 1 ? "s" : ""}, then tap ✓ on the rest.` : "Tap ✓ on each one that matches."}</p>
-        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          {s.rx?.photo && <img src={s.rx.photo} alt="Your prescription" style={{ width: 44, height: 44, borderRadius: 10, objectFit: "cover" }} />}
-          <span className="small">{[s.rx?.doctor, s.rx?.date].filter((x) => x && x !== "Not specified").join(" · ")}</span>
-        </div>
         {s.stripsPhoto && matched === 0 && (
           <div className="card" style={{ background: "var(--sunken)", padding: 12, fontSize: 15 }}>None of these were found in your medicines photo. You can add them later.</div>
         )}
@@ -47,24 +43,24 @@ export default function Check() {
           const unclear = m.unclear && !m.confirmed;
           return (
           <div key={m.id} className="card" style={{ display: "flex", flexDirection: "column", gap: 10, outline: unclear ? "2px solid var(--alert)" : m.confirmed ? "2px solid var(--plum)" : "none" }}>
-            <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+              <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 8 }}>
                 <div style={{ fontSize: 19, fontWeight: 700 }}>{m.name}</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  {m.sos ? <span className="small">{patternText(m)}</span> : SLOTS.filter((sl) => m.slots?.[sl]).map((sl) => <TimeChip key={sl} slot={sl} n={m.slots[sl]} food={m.food} />)}
+                </div>
+                <div className="small" style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+                  {!m.sos && <span>{m.days} days</span>}
+                  {showStock && <span style={{ color: m.stock != null ? "var(--ink-2)" : "var(--alert)" }}>{m.stock != null ? `✓ ${m.stock} in your photo` : "Not in photo"}</span>}
+                  <button className="link" style={{ fontSize: 13, padding: 0 }} onClick={() => setPurpose(m.id)}>What’s it for?</button>
+                  <button className="link" style={{ fontSize: 13, padding: 0, color: "var(--ink-2)" }} onClick={() => setEdit({ ...m })}>Edit</button>
+                </div>
               </div>
               {!unclear && (
                 <button className="circlebtn" aria-pressed={m.confirmed} aria-label={m.confirmed ? `${m.name} confirmed` : `Confirm ${m.name}`} onClick={() => setMed(m.id, { confirmed: !m.confirmed })}>
                   {m.confirmed && <Icon name="check" color="#fff" />}
                 </button>
               )}
-            </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-              {m.sos ? <span className="small">{patternText(m)}</span> : SLOTS.filter((sl) => m.slots?.[sl]).map((sl) => <TimeChip key={sl} slot={sl} n={m.slots[sl]} food={m.food} />)}
-            </div>
-            <div className="small" style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-              {!m.sos && <span>{m.days} days</span>}
-              {showStock && <span style={{ color: m.stock != null ? "var(--ink-2)" : "var(--alert)" }}>{m.stock != null ? `✓ ${m.stock} in your photo` : "Not in photo"}</span>}
-              <button className="link" style={{ fontSize: 13, padding: 0 }} onClick={() => setPurpose(m.id)}>What’s it for?</button>
-              <button className="link" style={{ fontSize: 13, padding: 0, color: "var(--ink-2)" }} onClick={() => setEdit({ ...m })}>Edit</button>
             </div>
             {unclear ? (
               <div className="warn">
@@ -82,7 +78,6 @@ export default function Check() {
         </button>
       </div>
       <Foot>
-        {open.length > 0 && !needCheck && <Btn kind="tertiary" onClick={confirmAll}>All {meds.length} look right</Btn>}
         <Btn disabled={open.length > 0} onClick={() => router.push("/setup/about")}>
           {needCheck ? `Fix ${needCheck} line${needCheck > 1 ? "s" : ""} to continue` : open.length ? `${ok} of ${meds.length} checked` : "Continue"}
         </Btn>
