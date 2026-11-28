@@ -35,9 +35,32 @@ export default function Check() {
       <div className="body">
         <h1>Is this what the doctor wrote?</h1>
         <p className="sub">{needCheck ? `Fix ${needCheck} unclear line${needCheck > 1 ? "s" : ""}, then tap ✓ on the rest.` : "Tap ✓ on each one that matches."}</p>
-        {s.stripsPhoto && matched === 0 && (
-          <div className="card" style={{ background: "var(--sunken)", padding: 12, fontSize: 15 }}>None of these were found in your medicines photo. You can add them later.</div>
-        )}
+        {s.stripsPhoto && (() => {
+          const daily = meds.filter((m) => !m.sos);
+          const missing = daily.filter((m) => m.stock == null);
+          const extras = (s.extras || []).filter(Boolean);
+          if (!missing.length && !extras.length) return (
+            <div className="card" style={{ display: "flex", gap: 12, alignItems: "center", padding: 12 }}>
+              <img src={s.stripsPhoto} alt="" style={{ width: 52, height: 52, borderRadius: 10, objectFit: "cover" }} />
+              <span style={{ fontSize: 15 }}><b>All {daily.length} found</b> in your medicines photo.</span>
+            </div>
+          );
+          const none = missing.length === daily.length;
+          return (
+            <div className="card" style={{ background: "var(--alert-tint)", display: "flex", flexDirection: "column", gap: 10, padding: 14 }}>
+              <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+                <img src={s.stripsPhoto} alt="" style={{ width: 52, height: 52, borderRadius: 10, objectFit: "cover", flex: "none" }} />
+                <div style={{ fontSize: 15, lineHeight: 1.4 }}>
+                  <b style={{ color: "var(--alert)" }}>{none ? "Your medicines photo doesn’t match this prescription" : `${missing.length} not in your medicines photo`}</b>
+                  {!none && <div>{missing.map((m) => m.name).join(", ")}</div>}
+                  {extras.length > 0 && <div className="small" style={{ marginTop: 4 }}>In the photo but not prescribed: {extras.join(", ")}</div>}
+                  <div className="small" style={{ marginTop: 4 }}>{none ? "Did you pick the wrong photo?" : "Buy them, or add them to the photo."}</div>
+                </div>
+              </div>
+              <Btn kind="secondary" className="btn-small" style={{ width: "100%" }} onClick={() => router.push("/setup/strips")}><Icon name="camera" size={18} /> Retake medicines photo</Btn>
+            </div>
+          );
+        })()}
 
         {meds.map((m) => {
           const unclear = m.unclear && !m.confirmed;
@@ -54,7 +77,7 @@ export default function Check() {
                 </div>
                 <div className="small" style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                   {!m.sos && <span>{m.days} days</span>}
-                  {showStock && <span style={{ color: m.stock != null ? "var(--ink-2)" : "var(--alert)" }}>{m.stock != null ? `✓ ${m.stock} in your photo` : "Not in photo"}</span>}
+                  {showStock && <span style={{ color: m.stock != null ? "var(--ink-2)" : "var(--alert)" }}>{m.stock != null ? `✓ ${m.stock} in your photo` : "Not in your photo"}</span>}
                   
                   <button className="link" style={{ fontSize: 13, padding: 0, color: "var(--ink-2)" }} onClick={() => setEdit({ ...m })}>Edit</button>
                 </div>

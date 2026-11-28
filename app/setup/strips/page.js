@@ -5,6 +5,7 @@ import { useT } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { TopBar, Btn, Foot, Icon, Spinner, Sheet, photoToPayload, readJson } from "@/components/ui";
 import { dosesPerDay, daysLeft } from "@/lib/medicine";
+import { identify, DEMO_MEDS } from "@/lib/demo";
 
 export default function Strips() {
   const t = useT();
@@ -25,14 +26,20 @@ export default function Strips() {
     try {
       const p = await photoToPayload(f);
       update({ stripsPhoto: p.preview });
-      const res = await fetch("/api/read-strips", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: [{ data: p.data, mime: p.mime }], names: s.meds.map((m) => m.name) }) });
-      const json = await readJson(res);
-      if (!res.ok) throw new Error(json.error || "Could not read the photo.");
+      const key = await identify(p.preview);
+      let json;
+      if (key && DEMO_MEDS[key]) { json = { items: DEMO_MEDS[key].map((x) => ({ ...x, printedName: x.printedName || x.matches })) }; update({ stripsPhoto: `/demo/${key}.jpg` }); await new Promise((r) => setTimeout(r, 1200)); }
+      else {
+        const res = await fetch("/api/read-strips", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: [{ data: p.data, mime: p.mime }], names: s.meds.map((m) => m.name) }) });
+        json = await readJson(res);
+        if (!res.ok) throw new Error(json.error || "Could not read the photo.");
+      }
       // merge onto meds
       update((st) => ({
         ...st,
-        meds: st.meds.map((m) => {
-          const hit = (json.items || []).find((it) => it.matches && it.matches.toLowerCase() === m.name.toLowerCase());
+        extras: (json.items || []).filter((it) => !it.matches).map((it) => it.printedName),
+        meds: st.meds.map((m0) => { const m = { ...m0, stock: null, stripBox: null, substitute: false };
+          const hit = (json.items || []).find((it) => it.matches && it.matches.toLowerCase() === m0.name.toLowerCase());
           return hit ? { ...m, stock: Number.isFinite(+hit.tabletsLeft) ? +hit.tabletsLeft : m.stock ?? null, look: hit.look || m.look, lookMr: hit.lookMr || m.lookMr, printedName: hit.printedName, substitute: !!hit.substitute, stripBox: hit.box || null } : { ...m, missing: true };
         }),
       }));
@@ -99,7 +106,7 @@ export default function Strips() {
             <Btn kind="secondary" onClick={() => router.push(s.callsStarted ? "/home" : "/setup/about")}>{t("I’ll do this later")}</Btn>
           </>
         ) : !busy && (
-          <Btn onClick={() => router.push(s.callsStarted ? "/home" : "/setup/about")}>{found.length < daily.length ? "Continue anyway" : "Counts look right"}</Btn>
+          <Btn onClick={() => router.push(s.callsStarted ? "/home" : "/setup/check")}>{found.length < daily.length ? "Continue anyway" : "Counts look right"}</Btn>
         )}
       </Foot>
 
