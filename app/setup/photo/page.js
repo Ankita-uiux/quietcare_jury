@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { TopBar, Btn, Foot, Icon, photoToPayload, Spinner } from "@/components/ui";
+import { TopBar, Btn, Foot, Icon, photoToPayload, Spinner, readJson } from "@/components/ui";
 import { setState } from "@/lib/store";
 
 const STEPS = ["Reading the medicines", "Reading strengths and timings", "Checking for unclear lines"];
@@ -29,7 +29,7 @@ export default function PrescriptionPhoto() {
     const t1 = setTimeout(() => setStep(1), 3500), t2 = setTimeout(() => setStep(2), 9000);
     try {
       const res = await fetch("/api/read-prescription", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: pages.map(({ data, mime }) => ({ data, mime })) }) });
-      const json = await res.json();
+      const json = await readJson(res);
       if (!res.ok) throw new Error(json.error || "Could not read the photo.");
       if (!json.meds?.length) throw new Error("No medicines found. Try a clearer, closer photo in good light.");
       setState((s) => ({ ...s, rx: { doctor: json.doctor, clinic: json.clinic, date: json.date, patient: json.patient, photo: pages[0].preview, model: json.model }, meds: json.meds }));

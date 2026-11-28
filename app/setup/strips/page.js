@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
-import { TopBar, Btn, Foot, Icon, Spinner, Sheet, photoToPayload } from "@/components/ui";
+import { TopBar, Btn, Foot, Icon, Spinner, Sheet, photoToPayload, readJson } from "@/components/ui";
 import { dosesPerDay, daysLeft } from "@/lib/medicine";
 
 export default function Strips() {
@@ -24,7 +24,7 @@ export default function Strips() {
       const p = await photoToPayload(f);
       update({ stripsPhoto: p.preview });
       const res = await fetch("/api/read-strips", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: [{ data: p.data, mime: p.mime }], names: s.meds.map((m) => m.name) }) });
-      const json = await res.json();
+      const json = await readJson(res);
       if (!res.ok) throw new Error(json.error || "Could not read the photo.");
       // merge onto meds
       update((st) => ({

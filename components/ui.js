@@ -117,14 +117,14 @@ export function Sheet({ open, onClose, children, label }) {
 export function Spinner() { return <span className="spinner" role="status" aria-label="Loading" />; }
 
 // Shrink a photo before sending (keeps under server limits, fast on 4G)
-export async function photoToPayload(file, max = 1800) {
+export async function photoToPayload(file, max = 1600) {
   const url = URL.createObjectURL(file);
   const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
   const k = Math.min(1, max / Math.max(img.width, img.height));
   const c = document.createElement("canvas");
   c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
   c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-  const dataUrl = c.toDataURL("image/jpeg", 0.85);
+  const dataUrl = c.toDataURL("image/jpeg", 0.8);
   URL.revokeObjectURL(url);
   // small preview for storing on the phone
   const t = document.createElement("canvas"); const tk = Math.min(1, 700 / Math.max(c.width, c.height));
@@ -148,4 +148,14 @@ export function CropView({ src, box, height = 64 }) {
       backgroundColor: "#fff",
     }} />
   );
+}
+
+// Read a server reply safely even when the host returns a plain-text error page
+export async function readJson(res) {
+  const text = await res.text();
+  try { return JSON.parse(text); } catch {
+    if (/timeout|timed out|FUNCTION_INVOCATION/i.test(text) || res.status === 504) return { error: "The AI took too long. Please tap Read again." };
+    if (res.status === 413) return { error: "The photo is too large. Try again." };
+    return { error: "Something went wrong (" + res.status + "). Please try again." };
+  }
 }
