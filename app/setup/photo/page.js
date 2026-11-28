@@ -37,6 +37,7 @@ export default function AddPhotos() {
     const timers = [600, 1200, 1800].map((ms, i) => setTimeout(() => setStep(i + 1), ms));
     try {
       const keys = await Promise.all(photos.map((p) => identify(p.preview)));
+      console.log("[quietcare] photo keys", keys);
       let json = demoResult(keys);
       const src = (i) => (json?.model === "pre-read" && keys[i] ? `/demo/${keys[i]}.jpg` : photos[i].preview);
       if (json) { await new Promise((r) => setTimeout(r, 2200)); }
