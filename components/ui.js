@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SLOT } from "@/lib/medicine";
@@ -117,7 +118,7 @@ export function Sheet({ open, onClose, children, label }) {
 export function Spinner() { return <span className="spinner" role="status" aria-label="Loading" />; }
 
 // Shrink a photo before sending (keeps under server limits, fast on 4G)
-export async function photoToPayload(file, max = 1600) {
+export async function photoToPayload(file, max = 1600, previewMax = 700) {
   const url = URL.createObjectURL(file);
   const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
   const k = Math.min(1, max / Math.max(img.width, img.height));
@@ -127,27 +128,42 @@ export async function photoToPayload(file, max = 1600) {
   const dataUrl = c.toDataURL("image/jpeg", 0.8);
   URL.revokeObjectURL(url);
   // small preview for storing on the phone
-  const t = document.createElement("canvas"); const tk = Math.min(1, 700 / Math.max(c.width, c.height));
+  const t = document.createElement("canvas"); const tk = Math.min(1, previewMax / Math.max(c.width, c.height));
   t.width = Math.round(c.width * tk); t.height = Math.round(c.height * tk);
   t.getContext("2d").drawImage(c, 0, 0, t.width, t.height);
   return { data: dataUrl.split(",")[1], mime: "image/jpeg", preview: t.toDataURL("image/jpeg", 0.75) };
 }
 
-// Crop a region (0-1000 box) of a preview image as a CSS background
-export function CropView({ src, box, height = 64 }) {
-  if (!src || !box) return null;
-  const [y0, x0, y1, x1] = box.map((v) => v / 1000);
-  const w = Math.max(0.05, x1 - x0), h = Math.max(0.02, y1 - y0);
-  const pad = 0.02;
-  const bw = Math.min(1, w + pad * 2), bh = Math.min(1, h + pad * 4);
-  return (
-    <div role="img" aria-label="The line on the prescription" style={{
-      height, borderRadius: 10, backgroundImage: `url(${src})`, backgroundRepeat: "no-repeat",
-      backgroundSize: `${100 / bw}% ${100 / bh}%`,
-      backgroundPosition: `${(Math.max(0, x0 - pad) / Math.max(0.0001, 1 - bw)) * 100}% ${(Math.max(0, y0 - pad * 2) / Math.max(0.0001, 1 - bh)) * 100}%`,
-      backgroundColor: "#fff",
-    }} />
-  );
+// Cut out one line (0-1000 box on the original photo), turn it upright, show it big.
+export function CropView({ src, box, rotation = 0, height = 72 }) {
+  const [url, setUrl] = useState(null);
+  useEffect(() => {
+    if (!src || !box) return;
+    const img = new Image();
+    img.onload = () => {
+      const W = img.width, H = img.height;
+      let [y0, x0, y1, x1] = box.map((v) => v / 1000);
+      // pad: more along the line, a little across it
+      const along = rotation % 180 === 0 ? "x" : "y";
+      const padA = 0.03, padC = 0.012;
+      if (along === "x") { x0 -= padA; x1 += padA; y0 -= padC; y1 += padC; } else { y0 -= padA; y1 += padA; x0 -= padC; x1 += padC; }
+      x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(1, x1); y1 = Math.min(1, y1);
+      const sw = Math.max(4, (x1 - x0) * W), sh = Math.max(4, (y1 - y0) * H);
+      const turned = rotation === 90 || rotation === 270;
+      const c = document.createElement("canvas");
+      const k = Math.min(3, 900 / (turned ? sh : sw));
+      c.width = Math.round((turned ? sh : sw) * k); c.height = Math.round((turned ? sw : sh) * k);
+      const g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+      g.translate(c.width / 2, c.height / 2);
+      g.rotate((rotation * Math.PI) / 180);
+      g.drawImage(img, x0 * W, y0 * H, sw, sh, (-sw * k) / 2, (-sh * k) / 2, sw * k, sh * k);
+      setUrl(c.toDataURL("image/jpeg", 0.9));
+    };
+    img.src = src;
+  }, [src, box, rotation]);
+  if (!url) return null;
+  return <img src={url} alt="The line on the prescription" style={{ width: "100%", maxHeight: height * 1.6, minHeight: 40, objectFit: "contain", borderRadius: 10, background: "#fff", display: "block" }} />;
 }
 
 // Read a server reply safely even when the host returns a plain-text error page

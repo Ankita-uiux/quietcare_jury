@@ -47,7 +47,7 @@ export default function Check() {
             {m.unclear && !m.confirmed && (
               <div className="warn">
                 <div style={{ display: "flex", gap: 8, alignItems: "center", color: "var(--alert)", fontWeight: 600 }}><Icon name="alert" size={18} /> {cap(m.unclear.field || "This line")} unclear</div>
-                {s.rx?.photo && m.box && <CropView src={s.rx.photo} box={m.box} height={70} />}
+                {s.rx?.photo && m.box && <CropView src={s.rx.photo} box={m.box} rotation={s.rx.rotation || 0} height={70} />}
                 <Btn kind="secondary" onClick={() => setFix(m.id)}>Fix this line</Btn>
               </div>
             )}
@@ -72,7 +72,7 @@ export default function Check() {
           return (
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <h2>{m.unclear.question}</h2>
-              {s.rx?.photo && m.box && <CropView src={s.rx.photo} box={m.box} height={90} />}
+              {s.rx?.photo && m.box && <CropView src={s.rx.photo} box={m.box} rotation={s.rx.rotation || 0} height={90} />}
               {m.unclear.weRead && <p className="small" style={{ margin: 0 }}>{m.unclear.weRead}</p>}
               <div className="list">
                 {(m.unclear.options || []).map((o) => (

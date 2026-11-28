@@ -51,8 +51,8 @@ export default function Strips() {
           <>
             <h1>Photo of the medicines</h1>
             <p className="sub">All strips flat, names facing up.</p>
-            <button onClick={() => input.current?.click()} className="hero" style={{ height: 340, border: "2px dashed var(--lilac)", cursor: "pointer", padding: 0 }}>
-              <img src="/img/strips-example.jpg" alt="Example: strips laid flat on a table" style={{ height: "100%", width: "100%", objectFit: "cover", opacity: 0.9 }} />
+            <button onClick={() => input.current?.click()} className="hero" style={{ height: 300, border: "2px dashed var(--lilac)", cursor: "pointer", padding: 0 }}>
+              <img src="/img/photo-strips.jpg" alt="" />
             </button>
           </>
         ) : busy ? (
@@ -81,7 +81,7 @@ export default function Strips() {
               ))}
             </div>
             {extras.length > 0 && <p className="small">Also in the photo, not on this prescription: {extras.map((x) => x.printedName).join(", ")}.</p>}
-            <button className="link" style={{ alignSelf: "flex-start", textDecoration: "none" }} onClick={() => input.current?.click()}>Retake photo</button>
+            <div style={{ display: "flex", gap: 18 }}><button className="link" style={{ textDecoration: "none" }} onClick={() => input.current?.click()}>Retake photo</button><button className="link" style={{ textDecoration: "none" }} onClick={() => { input.current.removeAttribute("capture"); input.current.click(); input.current.setAttribute("capture", "environment"); }}>Choose from gallery</button></div>
           </>
         )}
         {err && <p className="err" role="alert">{err}</p>}
@@ -90,7 +90,8 @@ export default function Strips() {
       <Foot>
         {!s.stripsPhoto ? (
           <>
-            <Btn kind="tertiary" onClick={() => router.push("/setup/about")}>I’ll do this later</Btn>
+            <button className="link" style={{ alignSelf: "center", textDecoration: "none", color: "var(--ink-2)" }} onClick={() => router.push("/setup/about")}>I’ll do this later</button>
+            <Btn kind="secondary" onClick={() => { input.current.removeAttribute("capture"); input.current.click(); input.current.setAttribute("capture", "environment"); }}>Choose from gallery</Btn>
             <Btn onClick={() => input.current?.click()}><Icon name="camera" color="#fff" /> Take photo</Btn>
           </>
         ) : !busy && (

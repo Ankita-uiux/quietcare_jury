@@ -19,7 +19,7 @@ export default function PrescriptionPhoto() {
     e.target.value = "";
     if (!files.length) return;
     const out = [];
-    for (const f of files) out.push(await photoToPayload(f));
+    for (const f of files) out.push(await photoToPayload(f, 1600, 1400));
     setPages((p) => [...p, ...out].slice(0, 4));
     setErr("");
   }
@@ -32,7 +32,7 @@ export default function PrescriptionPhoto() {
       const json = await readJson(res);
       if (!res.ok) throw new Error(json.error || "Could not read the photo.");
       if (!json.meds?.length) throw new Error("No medicines found. Try a clearer, closer photo in good light.");
-      setState((s) => ({ ...s, rx: { doctor: json.doctor, clinic: json.clinic, date: json.date, patient: json.patient, photo: pages[0].preview, model: json.model }, meds: json.meds }));
+      setState((s) => ({ ...s, rx: { doctor: json.doctor, clinic: json.clinic, date: json.date, patient: json.patient, photo: pages[0].preview, rotation: json.rotation || 0, model: json.model }, meds: json.meds }));
       router.push("/setup/check");
     } catch (e) {
       setErr(String(e.message || e));
@@ -98,7 +98,7 @@ export default function PrescriptionPhoto() {
           <Btn onClick={read}>Read {pages.length > 1 ? `${pages.length} pages` : "prescription"}</Btn>
         ) : (
           <>
-            <Btn kind="tertiary" onClick={() => { input.current.removeAttribute("capture"); input.current.click(); input.current.setAttribute("capture", "environment"); }}>Choose from gallery</Btn>
+            <Btn kind="secondary" onClick={() => { input.current.removeAttribute("capture"); input.current.click(); input.current.setAttribute("capture", "environment"); }}>Choose from gallery</Btn>
             <Btn onClick={() => input.current?.click()}><Icon name="camera" color="#fff" /> Take photo</Btn>
           </>
         )}

@@ -28,7 +28,7 @@ export async function POST(req) {
       confirmed: false,
       source: "ai",
     }));
-    return Response.json({ model, doctor: data.doctor || "", clinic: data.clinic || "", date: data.date || "", patient: data.patient || "", meds });
+    return Response.json({ model, rotation: [0, 90, 180, 270].includes(+data.rotation) ? +data.rotation : 0, doctor: data.doctor || "", clinic: data.clinic || "", date: data.date || "", patient: data.patient || "", meds });
   } catch (e) {
     return Response.json({ error: String(e.message || e) }, { status: 500 });
   }
