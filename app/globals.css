@@ -31,7 +31,8 @@ h2{font-size:20px;line-height:1.25;font-weight:600;margin:8px 0 0}
 .row{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:52px;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;cursor:pointer}
 .row:last-child{border-bottom:0}
 .row .grow{flex:1;min-width:0}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:var(--r-pill);border:0;font-size:17px;font-weight:600;cursor:pointer;padding:0 20px;width:100%;text-decoration:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:var(--r-pill);border:0;font-size:17px;font-weight:600;cursor:pointer;padding:0 20px;width:100%;text-decoration:none;line-height:1.2;text-align:center}
+.btn .mr{line-height:1.2;display:inline-block;transform:translateY(2px)}
 .btn-primary{background:var(--plum);color:#fff}
 .btn-primary:disabled{background:#D6D1CA;color:#8A847D;cursor:not-allowed}
 .btn-secondary{background:var(--surface);color:var(--ink);border:1.5px solid var(--line-2)}

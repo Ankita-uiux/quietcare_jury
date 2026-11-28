@@ -30,12 +30,12 @@ export default function Welcome() {
         </div>
       </div>
       <div className="body" style={{ alignItems: "center", textAlign: "center", paddingTop: 52, gap: 12 }}>
-        <h1 className="mr" style={{ fontSize: 32 }}>{t("Welcome to Quietcare")}</h1>
-        <p className="sub mr" style={{ maxWidth: 320 }}>{t("Turn your parent’s prescription and available medicines into a clear routine.")}</p>
+        <h1 className={lang === "en" ? "" : "mr"} style={{ fontSize: 32 }}>{t("Welcome to Quietcare")}</h1>
+        <p className={lang === "en" ? "sub" : "sub mr"} style={{ maxWidth: 320 }}>{t("Turn your parent’s prescription and available medicines into a clear routine.")}</p>
       </div>
       <Foot>
-        <Btn kind="secondary" onClick={() => router.push(s.meds.length ? "/home" : "/setup/photo")}><span className="mr">{t("I already have an account")}</span></Btn>
-        <Btn href="/setup/photo"><span className="mr">{t("Add a prescription")}</span></Btn>
+        <Btn kind="secondary" onClick={() => router.push(s.meds.length ? "/home" : "/setup/photo")}><span className={lang === "en" ? "" : "mr"}>{t("I already have an account")}</span></Btn>
+        <Btn href="/setup/photo"><span className={lang === "en" ? "" : "mr"}>{t("Add a prescription")}</span></Btn>
       </Foot>
     </main>
   );
