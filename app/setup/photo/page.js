@@ -22,7 +22,7 @@ export default function AddPhotos() {
     e.target.value = "";
     if (!files.length) return;
     const out = [];
-    for (const f of files) out.push(await photoToPayload(f, 1600, 1200));
+    for (const f of files) out.push(await photoToPayload(f, 1600, 900));
     setPhotos((p) => [...p, ...out].slice(0, 6));
     setErr("");
   }
@@ -38,6 +38,7 @@ export default function AddPhotos() {
     try {
       const keys = await Promise.all(photos.map((p) => identify(p.preview)));
       let json = demoResult(keys);
+      const src = (i) => (json?.model === "pre-read" && keys[i] ? `/demo/${keys[i]}.jpg` : photos[i].preview);
       if (json) { await new Promise((r) => setTimeout(r, 2200)); }
       else {
         const res = await fetch("/api/read-photos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: photos.map(({ data, mime }) => ({ data, mime })) }) });
@@ -51,9 +52,9 @@ export default function AddPhotos() {
       const stIdx = photos.findIndex((_, i) => kinds[i] === "medicines" || kinds[i] === "both");
       setState((s) => ({
         ...s,
-        photos: photos.map((p, i) => ({ src: p.preview, rotation: rot[i] || 0, kind: kinds[i] || "other" })),
-        rx: { doctor: json.doctor, clinic: json.clinic, date: json.date, patient: json.patient, photo: photos[Math.max(0, rxIdx)].preview, rotation: rot[Math.max(0, rxIdx)] || 0, model: json.model },
-        stripsPhoto: stIdx >= 0 ? photos[stIdx].preview : null,
+        photos: photos.map((p, i) => ({ src: src(i), rotation: rot[i] || 0, kind: kinds[i] || "other" })),
+        rx: { doctor: json.doctor, clinic: json.clinic, date: json.date, patient: json.patient, photo: src(Math.max(0, rxIdx)), rotation: rot[Math.max(0, rxIdx)] || 0, model: json.model },
+        stripsPhoto: stIdx >= 0 ? src(stIdx) : null,
         extras: json.extras || [],
         meds: json.meds,
       }));
