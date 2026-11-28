@@ -1,0 +1,9 @@
+{
+  "name": "Quietcare",
+  "short_name": "Quietcare",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3F1EE",
+  "theme_color": "#F3F1EE",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

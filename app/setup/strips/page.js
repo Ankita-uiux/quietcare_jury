@@ -1,0 +1,113 @@
+"use client";
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useStore } from "@/lib/store";
+import { TopBar, Btn, Foot, Icon, Spinner, Sheet, photoToPayload } from "@/components/ui";
+import { dosesPerDay, daysLeft } from "@/lib/medicine";
+
+export default function Strips() {
+  const [s, update, ready] = useStore();
+  const router = useRouter();
+  const input = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [result, setResult] = useState(null); // items from AI
+  const [edit, setEdit] = useState(null);
+  if (!ready) return null;
+
+  async function onFile(e) {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    setBusy(true); setErr("");
+    try {
+      const p = await photoToPayload(f);
+      update({ stripsPhoto: p.preview });
+      const res = await fetch("/api/read-strips", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: [{ data: p.data, mime: p.mime }], names: s.meds.map((m) => m.name) }) });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Could not read the photo.");
+      // merge onto meds
+      update((st) => ({
+        ...st,
+        meds: st.meds.map((m) => {
+          const hit = (json.items || []).find((it) => it.matches && it.matches.toLowerCase() === m.name.toLowerCase());
+          return hit ? { ...m, stock: Number.isFinite(+hit.tabletsLeft) ? +hit.tabletsLeft : m.stock ?? null, look: hit.look || m.look, lookMr: hit.lookMr || m.lookMr, printedName: hit.printedName, substitute: !!hit.substitute, stripBox: hit.box || null } : { ...m, missing: true };
+        }),
+      }));
+      setResult(json.items || []);
+    } catch (e2) { setErr(String(e2.message || e2)); }
+    setBusy(false);
+  }
+
+  const daily = s.meds.filter((m) => !m.sos);
+  const found = s.meds.filter((m) => m.stock != null);
+  const extras = (result || []).filter((it) => !it.matches);
+
+  return (
+    <main className="screen">
+      <TopBar step={2} />
+      <div className="body">
+        {!s.stripsPhoto && !busy ? (
+          <>
+            <h1>Photo of the medicines</h1>
+            <p className="sub">All strips flat, names facing up.</p>
+            <button onClick={() => input.current?.click()} className="hero" style={{ height: 340, border: "2px dashed var(--lilac)", cursor: "pointer", padding: 0 }}>
+              <img src="/img/strips-example.jpg" alt="Example: strips laid flat on a table" style={{ height: "100%", width: "100%", objectFit: "cover", opacity: 0.9 }} />
+            </button>
+          </>
+        ) : busy ? (
+          <>
+            <h1>Matching your strips</h1>
+            <img src={s.stripsPhoto} alt="Your medicines" className="photo" style={{ height: 300 }} />
+            <div className="card" style={{ display: "flex", gap: 12, alignItems: "center" }}><Spinner /> Finding each medicine and counting tablets</div>
+          </>
+        ) : (
+          <>
+            <h1>We found {found.length} of {daily.length}</h1>
+            <img src={s.stripsPhoto} alt="Your medicines" className="photo" style={{ height: 200 }} />
+            <div className="list">
+              {s.meds.map((m) => (
+                <button key={m.id} className="row" onClick={() => setEdit({ id: m.id, stock: m.stock ?? "", look: m.look || "" })}>
+                  {m.stock != null ? <span className="check"><Icon name="check" size={14} color="#fff" /></span> : <span style={{ color: "var(--alert)" }}><Icon name="alert" /></span>}
+                  <span className="grow">
+                    <div style={{ fontWeight: 600 }}>{m.name}</div>
+                    <div className="small">
+                      {m.stock != null ? `${m.stock} tablets · ${daysLeft(m) ?? "—"} days` : m.sos ? "Only when needed · add if you have it" : "Not in the photo · tap to add"}
+                      {m.substitute ? ` · different brand: ${m.printedName}` : ""}
+                    </div>
+                  </span>
+                  <Icon name="edit" size={18} color="var(--ink-3)" />
+                </button>
+              ))}
+            </div>
+            {extras.length > 0 && <p className="small">Also in the photo, not on this prescription: {extras.map((x) => x.printedName).join(", ")}.</p>}
+            <button className="link" style={{ alignSelf: "flex-start", textDecoration: "none" }} onClick={() => input.current?.click()}>Retake photo</button>
+          </>
+        )}
+        {err && <p className="err" role="alert">{err}</p>}
+        <input ref={input} type="file" accept="image/*" capture="environment" hidden onChange={onFile} />
+      </div>
+      <Foot>
+        {!s.stripsPhoto ? (
+          <>
+            <Btn kind="tertiary" onClick={() => router.push("/setup/about")}>I’ll do this later</Btn>
+            <Btn onClick={() => input.current?.click()}><Icon name="camera" color="#fff" /> Take photo</Btn>
+          </>
+        ) : !busy && (
+          <Btn onClick={() => router.push("/setup/about")}>{found.length < daily.length ? "Continue anyway" : "Counts look right"}</Btn>
+        )}
+      </Foot>
+
+      <Sheet open={!!edit} onClose={() => setEdit(null)} label="Tablets left">
+        {edit && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <h2>{s.meds.find((m) => m.id === edit.id)?.name}</h2>
+            <div className="field"><label className="label" htmlFor="st">Tablets you have</label><input id="st" className="input" type="number" inputMode="numeric" value={edit.stock} onChange={(e) => setEdit({ ...edit, stock: e.target.value })} /></div>
+            <div className="field"><label className="label" htmlFor="lk">How it looks (said on the call)</label><input id="lk" className="input" value={edit.look} placeholder="e.g. silver strip, white round" onChange={(e) => setEdit({ ...edit, look: e.target.value })} /></div>
+            <Btn onClick={() => { update((st) => ({ ...st, meds: st.meds.map((m) => m.id === edit.id ? { ...m, stock: edit.stock === "" ? null : +edit.stock, look: edit.look, missing: false } : m) })); setEdit(null); }}>Save</Btn>
+          </div>
+        )}
+      </Sheet>
+    </main>
+  );
+}
