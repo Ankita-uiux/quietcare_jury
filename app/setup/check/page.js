@@ -34,7 +34,7 @@ export default function Check() {
       <TopBar step={1} />
       <div className="body">
         <h1>Is this what the doctor wrote?</h1>
-        <p className="sub">{needCheck ? `Fix ${needCheck} unclear line${needCheck > 1 ? "s" : ""} first.` : `We read ${meds.length} medicines.`}</p>
+        <p className="sub">{needCheck ? `Fix ${needCheck} unclear line${needCheck > 1 ? "s" : ""}, then tap ✓ on the rest.` : "Tap ✓ on each one that matches."}</p>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
           {s.rx?.photo && <img src={s.rx.photo} alt="Your prescription" style={{ width: 44, height: 44, borderRadius: 10, objectFit: "cover" }} />}
           <span className="small">{[s.rx?.doctor, s.rx?.date].filter((x) => x && x !== "Not specified").join(" · ")}</span>
@@ -47,9 +47,15 @@ export default function Check() {
           const unclear = m.unclear && !m.confirmed;
           return (
           <div key={m.id} className="card" style={{ display: "flex", flexDirection: "column", gap: 10, outline: unclear ? "2px solid var(--alert)" : m.confirmed ? "2px solid var(--plum)" : "none" }}>
-            <div style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
-              <div style={{ fontSize: 19, fontWeight: 700, flex: 1 }}>{m.name}</div>
-              <button className="link" style={{ color: "var(--ink-2)", fontSize: 14 }} onClick={() => setEdit({ ...m })}>Edit</button>
+            <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 19, fontWeight: 700 }}>{m.name}</div>
+              </div>
+              {!unclear && (
+                <button className="circlebtn" aria-pressed={m.confirmed} aria-label={m.confirmed ? `${m.name} confirmed` : `Confirm ${m.name}`} onClick={() => setMed(m.id, { confirmed: !m.confirmed })}>
+                  {m.confirmed && <Icon name="check" color="#fff" />}
+                </button>
+              )}
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {m.sos ? <span className="small">{patternText(m)}</span> : SLOTS.filter((sl) => m.slots?.[sl]).map((sl) => <TimeChip key={sl} slot={sl} n={m.slots[sl]} food={m.food} />)}
@@ -58,6 +64,7 @@ export default function Check() {
               {!m.sos && <span>{m.days} days</span>}
               {showStock && <span style={{ color: m.stock != null ? "var(--ink-2)" : "var(--alert)" }}>{m.stock != null ? `✓ ${m.stock} in your photo` : "Not in photo"}</span>}
               <button className="link" style={{ fontSize: 13, padding: 0 }} onClick={() => setPurpose(m.id)}>What’s it for?</button>
+              <button className="link" style={{ fontSize: 13, padding: 0, color: "var(--ink-2)" }} onClick={() => setEdit({ ...m })}>Edit</button>
             </div>
             {unclear ? (
               <div className="warn">
@@ -65,12 +72,7 @@ export default function Check() {
                 {(s.photos?.[m.img]?.src || s.rx?.photo) && m.box && <CropView src={s.photos?.[m.img]?.src || s.rx.photo} box={m.box} rotation={s.photos?.[m.img]?.rotation ?? s.rx.rotation ?? 0} height={70} />}
                 <Btn kind="secondary" onClick={() => setFix(m.id)}>Fix this line</Btn>
               </div>
-            ) : (
-              <Btn kind={m.confirmed ? "primary" : "secondary"} className="btn-small" style={{ width: "100%" }} aria-pressed={m.confirmed}
-                onClick={() => setMed(m.id, { confirmed: !m.confirmed })}>
-                <Icon name="check" size={18} color={m.confirmed ? "#fff" : undefined} /> {m.confirmed ? "Correct" : "Looks right"}
-              </Btn>
-            )}
+            ) : null}
           </div>
         );})}
 
