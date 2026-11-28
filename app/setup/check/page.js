@@ -140,6 +140,14 @@ export default function Check() {
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <h2>{edit.id === "new" ? "Add a medicine" : "Edit medicine"}</h2>
             <div className="field"><label className="label" htmlFor="en">Name on the strip</label><input id="en" className="input" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} placeholder="e.g. Telma 40" /></div>
+            <div className="label">How often</div>
+            <div className="chips" role="radiogroup" aria-label="How often">
+              <button className="chip" role="radio" aria-checked={!edit.sos} aria-pressed={!edit.sos} onClick={() => setEdit({ ...edit, sos: false })}>Every day</button>
+              <button className="chip" role="radio" aria-checked={edit.sos} aria-pressed={edit.sos} onClick={() => setEdit({ ...edit, sos: true })}>Only when needed</button>
+            </div>
+            {edit.sos ? (
+              <div className="field"><label className="label" htmlFor="sn">When to take it</label><input id="sn" className="input" value={edit.sosNote || ""} placeholder="e.g. if fever or pain, max 3 a day" onChange={(e) => setEdit({ ...edit, sosNote: e.target.value })} /><span className="small">No daily calls for this one. It goes in the dashed “only when needed” pouch.</span></div>
+            ) : (<>
             <div className="label">How many, when</div>
             <div className="list">
               {SLOTS.map((sl) => (
@@ -150,15 +158,13 @@ export default function Check() {
               ))}
             </div>
             <div className="label">Food</div>
-            <div className="chips">
+            <div className="chips" role="radiogroup" aria-label="Food">
               {[["before", "Before food"], ["after", "After food"], ["with", "With food"]].map(([k, l]) => (
-                <button key={k} className="chip" aria-pressed={edit.food === k} onClick={() => setEdit({ ...edit, food: k })}>{l}</button>
+                <button key={k} className="chip" role="radio" aria-checked={edit.food === k} aria-pressed={edit.food === k} onClick={() => setEdit({ ...edit, food: k })}>{l}</button>
               ))}
             </div>
-            <div className="grid2">
-              <div className="field"><label className="label" htmlFor="ed">Days</label><input id="ed" className="input" type="number" inputMode="numeric" value={edit.days} onChange={(e) => setEdit({ ...edit, days: +e.target.value })} /></div>
-              <div className="field"><span className="label">Only when needed</span><button className="chip" aria-pressed={edit.sos} onClick={() => setEdit({ ...edit, sos: !edit.sos })} style={{ height: 52 }}>{edit.sos ? "Yes, SOS" : "No, daily"}</button></div>
-            </div>
+            <div className="field" style={{ maxWidth: 160 }}><label className="label" htmlFor="ed">For how many days</label><input id="ed" className="input" type="number" inputMode="numeric" value={edit.days} onChange={(e) => setEdit({ ...edit, days: +e.target.value })} /></div>
+            </>)}
             <Btn disabled={!edit.name.trim()} onClick={() => {
               if (edit.id === "new") update((st) => ({ ...st, meds: [...st.meds, { ...edit, id: "m" + Date.now(), confirmed: true }] }));
               else setMed(edit.id, { ...edit, unclear: null, confirmed: true });
