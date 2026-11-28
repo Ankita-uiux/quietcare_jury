@@ -96,13 +96,6 @@ export default function AddPhotos() {
                 </button>
               </div>
             ))}
-            {photos.length < 6 && (
-              <div style={{ height: 180, borderRadius: 20, border: "2px dashed var(--lilac)", background: "var(--plum-tint)", display: "flex", flexDirection: "column", justifyContent: "center", gap: 8, padding: 12 }}>
-                <span style={{ color: "var(--plum)", fontWeight: 600, fontSize: 15, textAlign: "center" }}>{t("Add another")}</span>
-                <button onClick={() => open(false)} className="btn btn-secondary btn-small" style={{ width: "100%", gap: 6 }}><Icon name="camera" size={18} /> {t("Camera")}</button>
-                <button onClick={() => open(true)} className="btn btn-secondary btn-small" style={{ width: "100%", gap: 6 }}><Icon name="plus" size={18} /> {t("Gallery")}</button>
-              </div>
-            )}
           </div>
         ) : (
           <>
@@ -124,14 +117,11 @@ export default function AddPhotos() {
         <input ref={input} type="file" accept="image/*" capture="environment" multiple hidden onChange={onFile} />
       </div>
       <Foot>
-        {photos.length ? (
-          <Btn onClick={read}>{t("Read")} {photos.length} {photos.length === 1 ? t("photo") : t("photos")}</Btn>
-        ) : (
-          <>
-            <Btn kind="secondary" onClick={() => open(true)}>{t("Choose from gallery")}</Btn>
-            <Btn onClick={() => open(false)}><Icon name="camera" color="#fff" /> {t("Take photos")}</Btn>
-          </>
-        )}
+        <div className="grid2">
+          <Btn kind="secondary" disabled={photos.length >= 6} onClick={() => open(true)}>{t("Gallery")}</Btn>
+          <Btn kind={photos.length ? "secondary" : "primary"} disabled={photos.length >= 6} onClick={() => open(false)}><Icon name="camera" color={photos.length ? undefined : "#fff"} /> {t("Camera")}</Btn>
+        </div>
+        {photos.length > 0 && <Btn onClick={read}>{t("Read")} {photos.length} {photos.length === 1 ? t("photo") : t("photos")}</Btn>}
       </Foot>
     </main>
   );
