@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { TopBar, Btn, Foot, Icon, Sheet, CropView } from "@/components/ui";
-import { patternText, SLOTS, SLOT } from "@/lib/medicine";
+import { patternText, SLOTS, SLOT, mealLabel } from "@/lib/medicine";
 
 export default function Check() {
   const [s, update, ready] = useStore();
@@ -19,41 +19,60 @@ export default function Check() {
   const setMed = (id, patch) => update((st) => ({ ...st, meds: st.meds.map((m) => (m.id === id ? { ...m, ...patch } : m)) }));
   const removeMed = (id) => update((st) => ({ ...st, meds: st.meds.filter((m) => m.id !== id) }));
 
+  const matched = meds.filter((m) => m.stock != null).length;
+  const showStock = !!s.stripsPhoto && matched > 0;
+  const ok = meds.filter((m) => m.confirmed).length;
+  const confirmAll = () => update((st) => ({ ...st, meds: st.meds.map((m) => (m.unclear ? m : { ...m, confirmed: true })) }));
+  const TimeChip = ({ slot, n, food }) => (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, background: SLOT[slot].tint, borderRadius: 999, padding: "4px 10px 4px 6px", fontSize: 14, fontWeight: 600 }}>
+      <Icon name={slot} size={16} color={SLOT[slot].colour} />{n === 0.5 ? "½" : n} {mealLabel(slot, food).toLowerCase()}
+    </span>
+  );
+
   return (
     <main className="screen">
       <TopBar step={1} />
       <div className="body">
-        <h1>Check {meds.length} medicine{meds.length === 1 ? "" : "s"}</h1>
-        <p className="sub">{needCheck ? `${needCheck} need${needCheck === 1 ? "s" : ""} your check. Tap ✓ on the rest.` : "Tap ✓ when each matches the prescription."}</p>
-        {s.rx?.doctor && s.rx.doctor !== "Not specified" && <p className="small" style={{ margin: "-6px 0 0" }}>{[s.rx.doctor, s.rx.date].filter(Boolean).join(" · ")}</p>}
+        <h1>Is this what the doctor wrote?</h1>
+        <p className="sub">{needCheck ? `Fix ${needCheck} unclear line${needCheck > 1 ? "s" : ""} first.` : `We read ${meds.length} medicines.`}</p>
+        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          {s.rx?.photo && <img src={s.rx.photo} alt="Your prescription" style={{ width: 44, height: 44, borderRadius: 10, objectFit: "cover" }} />}
+          <span className="small">{[s.rx?.doctor, s.rx?.date].filter((x) => x && x !== "Not specified").join(" · ")}</span>
+        </div>
+        {s.stripsPhoto && matched === 0 && (
+          <div className="card" style={{ background: "var(--sunken)", padding: 12, fontSize: 15 }}>None of these were found in your medicines photo. You can add them later.</div>
+        )}
 
-        {meds.map((m) => (
-          <div key={m.id} className="card" style={{ display: "flex", flexDirection: "column", gap: 10, outline: m.unclear && !m.confirmed ? "2px solid var(--alert)" : "none" }}>
-            <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 18, fontWeight: 600 }}>{m.name}{m.strength && !m.name.includes(m.strength.replace(/\s*mg/i, "")) ? ` ${m.strength}` : ""}</div>
-                <div className="sub" style={{ fontSize: 15 }}>{patternText(m)}{m.sos ? "" : ` · ${m.days} days`}</div>
-                {s.stripsPhoto && <div className="small" style={{ display: "flex", gap: 4, alignItems: "center", color: m.stock != null ? "var(--ink-2)" : "var(--alert)" }}>{m.stock != null ? <><Icon name="check" size={14} />{m.stock} tablets in your photo{m.substitute ? ` · different brand: ${m.printedName}` : ""}</> : "Not in your medicines photo"}</div>}
-                <div style={{ display: "flex", gap: 16, marginTop: 2 }}>
-                  <button className="link" onClick={() => setPurpose(m.id)}>What’s it for?</button>
-                  <button className="link" style={{ color: "var(--ink-2)" }} onClick={() => setEdit({ ...m })}>Edit</button>
-                </div>
-              </div>
-              {!(m.unclear && !m.confirmed) && (
-                <button className="circlebtn" aria-pressed={m.confirmed} aria-label={m.confirmed ? `${m.name} confirmed` : `Confirm ${m.name}`} onClick={() => setMed(m.id, { confirmed: !m.confirmed })}>
-                  {m.confirmed && <Icon name="check" color="#fff" />}
-                </button>
-              )}
+        {meds.map((m) => {
+          const unclear = m.unclear && !m.confirmed;
+          return (
+          <div key={m.id} className="card" style={{ display: "flex", flexDirection: "column", gap: 10, outline: unclear ? "2px solid var(--alert)" : m.confirmed ? "2px solid var(--plum)" : "none" }}>
+            <div style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
+              <div style={{ fontSize: 19, fontWeight: 700, flex: 1 }}>{m.name}</div>
+              <button className="link" style={{ color: "var(--ink-2)", fontSize: 14 }} onClick={() => setEdit({ ...m })}>Edit</button>
             </div>
-            {m.unclear && !m.confirmed && (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {m.sos ? <span className="small">{patternText(m)}</span> : SLOTS.filter((sl) => m.slots?.[sl]).map((sl) => <TimeChip key={sl} slot={sl} n={m.slots[sl]} food={m.food} />)}
+            </div>
+            <div className="small" style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+              {!m.sos && <span>{m.days} days</span>}
+              {showStock && <span style={{ color: m.stock != null ? "var(--ink-2)" : "var(--alert)" }}>{m.stock != null ? `✓ ${m.stock} in your photo` : "Not in photo"}</span>}
+              <button className="link" style={{ fontSize: 13, padding: 0 }} onClick={() => setPurpose(m.id)}>What’s it for?</button>
+            </div>
+            {unclear ? (
               <div className="warn">
                 <div style={{ display: "flex", gap: 8, alignItems: "center", color: "var(--alert)", fontWeight: 600 }}><Icon name="alert" size={18} /> {cap(m.unclear.field || "This line")} unclear</div>
                 {(s.photos?.[m.img]?.src || s.rx?.photo) && m.box && <CropView src={s.photos?.[m.img]?.src || s.rx.photo} box={m.box} rotation={s.photos?.[m.img]?.rotation ?? s.rx.rotation ?? 0} height={70} />}
                 <Btn kind="secondary" onClick={() => setFix(m.id)}>Fix this line</Btn>
               </div>
+            ) : (
+              <Btn kind={m.confirmed ? "primary" : "secondary"} className="btn-small" style={{ width: "100%" }} aria-pressed={m.confirmed}
+                onClick={() => setMed(m.id, { confirmed: !m.confirmed })}>
+                <Icon name="check" size={18} color={m.confirmed ? "#fff" : undefined} /> {m.confirmed ? "Correct" : "Looks right"}
+              </Btn>
             )}
           </div>
-        ))}
+        );})}
 
         <button className="link" style={{ alignSelf: "flex-start", display: "flex", gap: 6, alignItems: "center", textDecoration: "none" }}
           onClick={() => setEdit({ id: "new", name: "", strength: "", slots: { morning: 1, afternoon: 0, night: 0, bedtime: 0 }, food: "after", days: 30, sos: false, purpose: "", purposeMr: "", confirmed: true, source: "you" })}>
@@ -61,8 +80,9 @@ export default function Check() {
         </button>
       </div>
       <Foot>
+        {open.length > 0 && !needCheck && <Btn kind="tertiary" onClick={confirmAll}>All {meds.length} look right</Btn>}
         <Btn disabled={open.length > 0} onClick={() => router.push("/setup/about")}>
-          {open.length ? `${open.length} left to check` : `Confirm ${meds.length} medicine${meds.length === 1 ? "" : "s"}`}
+          {needCheck ? `Fix ${needCheck} line${needCheck > 1 ? "s" : ""} to continue` : open.length ? `${ok} of ${meds.length} checked` : "Continue"}
         </Btn>
       </Foot>
 
