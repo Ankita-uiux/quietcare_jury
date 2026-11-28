@@ -1,7 +1,7 @@
 "use client";
 import { useStore } from "@/lib/store";
 import { TopBar, Btn, Foot } from "@/components/ui";
-import { patternText, SLOT, addDays } from "@/lib/medicine";
+import { patternText, SLOT, addDays, daysLeft, medsForSlot } from "@/lib/medicine";
 import { today } from "@/lib/store";
 
 export default function Doctor() {
@@ -16,7 +16,9 @@ export default function Doctor() {
   const missBySlot = {};
   doses.filter((d) => d.status !== "taken").forEach((d) => (missBySlot[d.slot] = (missBySlot[d.slot] || 0) + 1));
   const worst = Object.entries(missBySlot).sort((a, b) => b[1] - a[1])[0];
-  const asks = log.filter((l) => /कशासाठी|for\?/.test(l.said || "")).length;
+  const asks = (s.asks || []).filter((a) => a.at.slice(0, 10) >= since);
+  const askedAbout = [...new Set(asks.flatMap((a) => medsForSlot(s.meds, a.slot).map((m) => m.name)))];
+  const ranOut = s.meds.filter((m) => !m.sos && daysLeft(m) === 0);
   const help = log.filter((l) => l.status === "help");
 
   return (
@@ -29,7 +31,8 @@ export default function Doctor() {
           <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}><span style={{ fontSize: 44, fontWeight: 700 }}>{taken}/{doses.length}</span><span className="sub">doses reported taken</span></div>
           {worst && <><div className="small" style={{ marginTop: 10 }}>Most missed</div><div style={{ fontWeight: 600 }}>{SLOT[worst[0]].en} · {worst[1]} time{worst[1] > 1 ? "s" : ""}</div></>}
           {help.length > 0 && <><div className="small" style={{ marginTop: 10 }}>Asked for help</div><div style={{ fontWeight: 600 }}>{help.length} time{help.length > 1 ? "s" : ""}</div></>}
-          {asks > 0 && <><div className="small" style={{ marginTop: 10 }}>Asked what a medicine is for</div><div style={{ fontWeight: 600 }}>{asks} times</div></>}
+          {ranOut.length > 0 && <><div className="small" style={{ marginTop: 10 }}>Ran out</div><div style={{ fontWeight: 600 }}>{ranOut.map((m) => m.name).join(", ")}</div></>}
+          {asks.length > 0 && <><div className="small" style={{ marginTop: 10 }}>Questions {s.parent.name || "they"} asked</div><div style={{ fontWeight: 600 }}>“What is it for?” ({asks.length}×) · {askedAbout.join(", ")}</div></>}
         </div>
         <div className="card">
           <div style={{ fontWeight: 600, marginBottom: 6 }}>Current medicines</div>

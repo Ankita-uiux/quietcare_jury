@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useT } from "@/lib/i18n";
 import { useStore, today, setState } from "@/lib/store";
 import { DoseTile, Icon, Btn } from "@/components/ui";
 import { dayStatus } from "@/lib/day";
 import { fmtTime, daysLeft, niceDate, addDays, SLOT } from "@/lib/medicine";
 
 export default function Home() {
+  const t = useT();
   const [s, , ready] = useStore();
   const router = useRouter();
   if (!ready) return null;
@@ -14,7 +16,7 @@ export default function Home() {
   const day = dayStatus(s);
   const name = s.parent.name || "Your parent";
   const att = day.filter((d) => d.status === "attention");
-  const alert = s.alerts.find((a) => a.open && a.at.slice(0, 10) === today());
+  const alert = s.alerts.find((a) => a.open && today(new Date(a.at)) === today());
   const allDone = day.every((d) => d.status === "taken");
   const next = day.find((d) => d.status === "upcoming");
   const title = alert || att.length ? "Needs attention" : allDone ? "All taken today" : day.some((d) => d.status === "taken") ? "All taken so far today" : "Calls are on today";
@@ -31,7 +33,7 @@ export default function Home() {
         <Link href="/settings" className="btn btn-secondary btn-small" style={{ border: 0, gap: 4 }}>{name}’s calls <Icon name="chev" size={16} style={{ transform: "rotate(90deg)" }} /></Link>
       </div>
       <div className="body">
-        <h1>{title}</h1>
+        <h1 className="mr">{t(title)}</h1>
         {next && !alert && <p className="sub" style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 15 }}><Icon name="phone" size={18} /> Next call {fmtTime(next.time)} · {next.title.toLowerCase()}</p>}
 
         {alert && (
@@ -52,8 +54,8 @@ export default function Home() {
         <p className="small" style={{ margin: "-4px 0 0" }}>Tap a meal to play its call now (demo).</p>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 6 }}>
-          <h2 style={{ margin: 0, fontSize: 18 }}>Coming up</h2>
-          <Link href="/setup/photo" className="link" style={{ display: "flex", gap: 4, alignItems: "center", textDecoration: "none" }}><Icon name="plus" size={18} />Add prescription</Link>
+          <h2 style={{ margin: 0, fontSize: 18 }}>{t("Coming up")}</h2>
+          <Link href="/new-rx" className="link" style={{ display: "flex", gap: 4, alignItems: "center", textDecoration: "none" }}><Icon name="plus" size={18} />{t("Add prescription")}</Link>
         </div>
         <div className="list">
           <Link href={pouchDays == null ? "/setup/pouches" : "/setup/pack"} className="row" style={{ textDecoration: "none" }}>
@@ -70,12 +72,12 @@ export default function Home() {
           )}
           <Link href="/week" className="row" style={{ textDecoration: "none" }}>
             <span className="tsq" style={{ background: "var(--plum-tint)", width: 52, height: 52, borderRadius: 14 }}><Icon name="calendar" color="var(--plum)" /></span>
-            <span className="grow"><div style={{ fontWeight: 600 }}>This week</div><div className="small">Every dose, day by day</div></span>
+            <span className="grow"><div style={{ fontWeight: 600 }}>{t("This week")}</div><div className="small">Every dose, day by day</div></span>
             <Icon name="chev" color="var(--ink-3)" />
           </Link>
           <Link href="/doctor" className="row" style={{ textDecoration: "none" }}>
             <img src="/img/doctor.jpg" alt="" width={52} height={52} style={{ borderRadius: 14, objectFit: "cover" }} />
-            <span className="grow"><div style={{ fontWeight: 600 }}>For the doctor visit</div><div className="small">One-page summary to share</div></span>
+            <span className="grow"><div style={{ fontWeight: 600 }}>{t("For the doctor visit")}</div><div className="small">One-page summary to share</div></span>
             <Icon name="chev" color="var(--ink-3)" />
           </Link>
         </div>

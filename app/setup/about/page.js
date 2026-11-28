@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { useT } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { TopBar, Btn, Foot, TimeSquare } from "@/components/ui";
 import { SLOTS, SLOT, medsForSlot } from "@/lib/medicine";
@@ -8,6 +9,7 @@ const LANGS = [["mr", "मराठी"], ["hi", "हिंदी"], ["en", "Eng
 const DEF = { breakfast: "08:30", lunch: "13:30", dinner: "20:30", bedtime: "22:30" };
 
 export default function About() {
+  const t = useT();
   const [s, update, ready] = useStore();
   const router = useRouter();
   if (!ready) return null;
@@ -25,25 +27,25 @@ export default function About() {
     <main className="screen">
       <TopBar step={3} />
       <div className="body">
-        <h1>{p.name.trim() ? `About ${p.name.trim()}` : "About your parent"}</h1>
+        <h1>{p.name.trim() ? `About ${p.name.trim()}` : t("About your parent")}</h1>
 
         <div className="field">
-          <label className="label" htmlFor="nm">What do you call them?</label>
+          <label className="label" htmlFor="nm">{t("What do you call them?")}</label>
           <input id="nm" className="input" value={p.name} placeholder="e.g. Aai, Baba, Aaji" onChange={(e) => set({ name: e.target.value })} autoComplete="off" />
           <span className="small">The call uses this name.</span>
         </div>
 
         <div className="field">
-          <span className="label">Language of the call</span>
+          <span className="label">{t("Language of the call")}</span>
           <div className="chips">{LANGS.map(([k, l]) => <button key={k} className="chip mr" aria-pressed={p.language === k} onClick={() => set({ language: k })}>{l}</button>)}</div>
         </div>
 
         <div className="field">
-          <label className="label" htmlFor="ph">Their phone number</label>
+          <label className="label" htmlFor="ph">{t("Their phone number")}</label>
           <input id="ph" className="input" type="tel" inputMode="tel" value={p.phone} placeholder="+91 98xxx xxxxx" onChange={(e) => set({ phone: e.target.value })} autoComplete="tel" />
         </div>
 
-        <h2 style={{ marginTop: 4 }}>When do they usually eat?</h2>
+        <h2 style={{ marginTop: 4 }}>{t("When do they usually eat?")}</h2>
         <div className="grid2">
           {needed.map((sl) => {
             const k = SLOT[sl].meal;
@@ -64,7 +66,7 @@ export default function About() {
       </div>
       <Foot>
         {!ok && <p className="small" style={{ textAlign: "center", margin: 0 }}>Add {missing.join(", ")} to continue.</p>}
-        <Btn disabled={!ok} onClick={() => router.push("/setup/pouches")}>Continue</Btn>
+        <Btn disabled={!ok} onClick={() => router.push("/setup/pouches")}>{t("Continue")}</Btn>
       </Foot>
     </main>
   );

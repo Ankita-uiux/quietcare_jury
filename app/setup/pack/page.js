@@ -13,7 +13,11 @@ export default function Pack() {
   if (!ready) return null;
   const plan = pouchPlan(s.meds);
   // one step per (medicine, pouch)
-  const steps = plan.slots.flatMap((p) => p.items.map((it) => ({ ...it, slot: p.slot })));
+  const ids = [...new Set(plan.slots.flatMap((p) => p.items.map((it) => it.id)))];
+  const steps = ids.map((id) => {
+    const parts = plan.slots.filter((p) => p.items.some((x) => x.id === id)).map((p) => ({ slot: p.slot, ...p.items.find((x) => x.id === id) }));
+    return { id, name: parts[0].name, parts, total: parts.reduce((a, b) => a + b.total, 0) };
+  });
   if (!steps.length) return <main className="screen"><TopBar /><p className="sub">No daily medicines to pack.</p></main>;
   const st = steps[Math.min(i, steps.length - 1)];
   const med = s.meds.find((m) => m.id === st.id);
@@ -41,9 +45,13 @@ export default function Pack() {
           <span className="pill" style={{ position: "absolute", left: 12, bottom: 12, background: "var(--plum)", color: "#fff", height: 32, padding: "0 14px", fontSize: 15 }}>Pack this: {st.name}</span>
         </div>
         <h1 style={{ fontSize: 24, display: "flex", gap: 10, alignItems: "center" }}><Icon name="scissors" />{st.name} · cut {st.total}</h1>
-        <p className="sub">{med?.look ? `${med.look}. ` : ""}Keep each tablet in its foil. Put all {st.total} in this pouch:</p>
-        <div style={{ maxWidth: 260 }}><LabelCard slot={st.slot} meds={s.meds} parent={s.parent} compact /></div>
-        <p className="small" style={{ margin: 0 }}>{mealLabel(st.slot, med?.food)} · {st.count} a day × {plan.days} days</p>
+        <p className="sub">{med?.look ? `${med.look}. ` : ""}Keep each tablet in its foil.</p>
+        {st.parts.map((pt) => (
+          <div key={pt.slot} style={{ display: "flex", gap: 12, alignItems: "center" }}>
+            <div style={{ width: 200, flex: "none" }}><LabelCard slot={pt.slot} meds={s.meds} parent={s.parent} compact /></div>
+            <div><div style={{ fontSize: 22, fontWeight: 700 }}>{pt.total}</div><div className="small">{mealLabel(pt.slot, med?.food)}<br />{pt.count} a day × {plan.days} days</div></div>
+          </div>
+        ))}
       </div>
       <Foot>
         <Btn kind="tertiary" onClick={() => router.push("/setup/number")}>Pause and finish later</Btn>

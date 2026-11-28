@@ -1,11 +1,13 @@
 "use client";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useT } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { TopBar, Btn, Foot, Icon, Spinner, Sheet, photoToPayload, readJson } from "@/components/ui";
 import { dosesPerDay, daysLeft } from "@/lib/medicine";
 
 export default function Strips() {
+  const t = useT();
   const [s, update, ready] = useStore();
   const router = useRouter();
   const input = useRef(null);
@@ -49,8 +51,8 @@ export default function Strips() {
       <div className="body">
         {!s.stripsPhoto && !busy ? (
           <>
-            <h1>Photo of the medicines</h1>
-            <p className="sub">All strips flat, names facing up.</p>
+            <h1>{t("Photo of the medicines")}</h1>
+            <p className="sub">{t("All strips flat, names facing up.")}</p>
             <button onClick={() => input.current?.click()} className="hero" style={{ height: 300, border: "2px dashed var(--lilac)", cursor: "pointer", padding: 0 }}>
               <img src="/img/photo-strips.jpg" alt="" />
             </button>
@@ -81,7 +83,7 @@ export default function Strips() {
               ))}
             </div>
             {extras.length > 0 && <p className="small">Also in the photo, not on this prescription: {extras.map((x) => x.printedName).join(", ")}.</p>}
-            <div style={{ display: "flex", gap: 18 }}><button className="link" style={{ textDecoration: "none" }} onClick={() => input.current?.click()}>Retake photo</button><button className="link" style={{ textDecoration: "none" }} onClick={() => { input.current.removeAttribute("capture"); input.current.click(); input.current.setAttribute("capture", "environment"); }}>Choose from gallery</button></div>
+            <div style={{ display: "flex", gap: 18 }}><button className="link" style={{ textDecoration: "none" }} onClick={() => input.current?.click()}>Retake photo</button><button className="link" style={{ textDecoration: "none" }} onClick={() => { input.current.removeAttribute("capture"); input.current.click(); input.current.setAttribute("capture", "environment"); }}>{t("Choose from gallery")}</button></div>
           </>
         )}
         {err && <p className="err" role="alert">{err}</p>}
@@ -90,8 +92,8 @@ export default function Strips() {
       <Foot>
         {!s.stripsPhoto ? (
           <>
-            <button className="link" style={{ alignSelf: "center", textDecoration: "none", color: "var(--ink-2)" }} onClick={() => router.push("/setup/about")}>I’ll do this later</button>
-            <Btn kind="secondary" onClick={() => { input.current.removeAttribute("capture"); input.current.click(); input.current.setAttribute("capture", "environment"); }}>Choose from gallery</Btn>
+            <button className="link" style={{ alignSelf: "center", textDecoration: "none", color: "var(--ink-2)" }} onClick={() => router.push("/setup/about")}>{t("I’ll do this later")}</button>
+            <Btn kind="secondary" onClick={() => { input.current.removeAttribute("capture"); input.current.click(); input.current.setAttribute("capture", "environment"); }}>{t("Choose from gallery")}</Btn>
             <Btn onClick={() => input.current?.click()}><Icon name="camera" color="#fff" /> Take photo</Btn>
           </>
         ) : !busy && (

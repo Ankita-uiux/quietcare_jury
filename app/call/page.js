@@ -53,7 +53,7 @@ function CallInner() {
     if (intent === "later") { await say(sc.later); return finish("later", said); }
     if (intent === "not_eaten") { await say(sc.notEaten); return finish("not_eaten", said); }
     if (intent === "help") { await say(sc.help); return finish("help", said); }
-    if (intent === "purpose") { await say(purposeLine || "डॉक्टरांनी दिलेली औषधे आहेत."); return ask(); }
+    if (intent === "purpose") { setState((st) => ({ ...st, asks: [...(st.asks || []), { at: new Date().toISOString(), slot, said }] })); await say(purposeLine || "डॉक्टरांनी दिलेली औषधे आहेत."); return ask(); }
     if (intent === "no") { await say("ठीक आहे. घेतल्यावर कळवा. मी घरच्यांना सांगते."); return finish("missed", said); }
     attempt.current += 1;
     if (attempt.current < 2) { await say("माफ करा, पुन्हा सांगा. घेतल्या असतील तर एक दाबा, नंतर असेल तर दोन."); return ask(); }

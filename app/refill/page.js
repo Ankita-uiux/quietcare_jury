@@ -1,6 +1,6 @@
 "use client";
 import { useStore, setState, today } from "@/lib/store";
-import { TopBar, Btn, Foot } from "@/components/ui";
+import { TopBar, Btn, Foot, Icon } from "@/components/ui";
 import { daysLeft, dosesPerDay, niceDate, addDays } from "@/lib/medicine";
 
 export default function Refill() {
@@ -21,10 +21,11 @@ export default function Refill() {
       <div className="body">
         <div className="hero" style={{ height: 140 }}><img src="/img/stock.jpg" alt="" /></div>
         <h1>{first ? `Buy before ${niceDate(addDays(today(), Math.max(0, first.d - 2)))}` : "No stock counted yet"}</h1>
-        <p className="small" style={{ margin: 0 }}>Estimated from the tablets you counted and doses taken.</p>
+        <p className="small" style={{ margin: 0, display: "flex", gap: 8, alignItems: "center" }}><span className="pill pill-taken">Estimated</span>From the tablets you counted</p>
         <div className="list">
           {rows.map(({ m, d }) => (
             <div key={m.id} className="row" style={{ cursor: "default" }}>
+              <span className="tsq" style={{ width: 40, height: 40, background: "var(--sunken)", borderRadius: 10 }}><Icon name="bag" size={20} color="var(--ink-2)" /></span>
               <span className="grow"><div style={{ fontWeight: 600 }}>{m.printedName || m.name}</div><div className="small">{m.stock} left · runs out {niceDate(addDays(today(), d))}</div></span>
               {d <= 7 && <span className="pill pill-alert">{d} days</span>}
             </div>

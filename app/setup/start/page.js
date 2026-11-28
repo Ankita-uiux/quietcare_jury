@@ -1,10 +1,12 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { useT } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { Btn, Foot, DoseTile, TopBar } from "@/components/ui";
 import { SLOTS, medsForSlot, mealLabel, callTime, fmtTime } from "@/lib/medicine";
 
 export default function Start() {
+  const t = useT();
   const [s, update, ready] = useStore();
   const router = useRouter();
   if (!ready) return null;
@@ -14,7 +16,7 @@ export default function Start() {
       <TopBar back />
       <div className="body">
         <div className="hero" style={{ height: 130 }}><img src="/img/pouches.jpg" alt="" /></div>
-        <h1>Calls start today</h1>
+        <h1>{t("Calls start today")}</h1>
         <p className="sub">{slots.length} short call{slots.length === 1 ? "" : "s"} a day.</p>
         {slots.map((sl) => {
           const list = medsForSlot(s.meds, sl);
@@ -22,8 +24,8 @@ export default function Start() {
         })}
       </div>
       <Foot>
-        <Btn kind="tertiary" href="/setup/about">Change meal times</Btn>
-        <Btn onClick={() => { update({ callsStarted: true }); router.replace("/home"); }}>Start calls</Btn>
+        <Btn kind="tertiary" href="/setup/about">{t("Change meal times")}</Btn>
+        <Btn onClick={() => { update({ callsStarted: true }); router.replace("/home"); }}>{t("Start calls")}</Btn>
       </Foot>
     </main>
   );

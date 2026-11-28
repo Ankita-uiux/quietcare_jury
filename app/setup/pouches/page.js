@@ -1,11 +1,13 @@
 "use client";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useT } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { TopBar, Btn, Foot, Icon } from "@/components/ui";
 import { pouchPlan } from "@/lib/medicine";
 
 export default function Pouches() {
+  const t = useT();
   const [s, update, ready] = useStore();
   const router = useRouter();
   if (!ready) return null;
@@ -33,21 +35,21 @@ export default function Pouches() {
     <main className="screen">
       <TopBar step={4} />
       <div className="body">
-        <h1>Make the pouches</h1>
+        <h1>{t("Make the pouches")}</h1>
         <p className="sub">About 20 min · {n} zip pouches · scissors</p>
-        <Step n={1} img="/img/printer.jpg" title="Print the label sheet">
+        <Step n={1} img="/img/printer.jpg" title={t("Print the label sheet")}>
           <div style={{ display: "flex", gap: 18 }}>
             <Link href="/labels" className="link" style={{ display: "flex", gap: 6, alignItems: "center", textDecoration: "none" }}><Icon name="print" size={18} /> Print</Link>
             <button className="link" onClick={share} style={{ display: "flex", gap: 6, alignItems: "center", textDecoration: "none" }}><Icon name="share" size={18} /> Send PDF</button>
           </div>
         </Step>
-        <Step n={2} img="/img/stick-label.jpg" title="Stick a label on each pouch" />
-        <Step n={3} img="/img/fill-pouch.jpg" title="Put the strips in" />
+        <Step n={2} img="/img/stick-label.jpg" title={t("Stick a label on each pouch")} />
+        <Step n={3} img="/img/fill-pouch.jpg" title={t("Put the strips in")} />
         {plan.days > 0 && <p className="small" style={{ margin: 0 }}>Your medicines fill {plan.days} days of pouches.</p>}
       </div>
       <Foot>
-        <Btn kind="tertiary" onClick={() => { update((st) => ({ ...st, pouches: { ...st.pouches, skipped: true } })); router.push("/setup/number"); }}>Do it later</Btn>
-        <Btn onClick={() => router.push("/setup/pack")}>Start packing</Btn>
+        <Btn kind="tertiary" onClick={() => { update((st) => ({ ...st, pouches: { ...st.pouches, skipped: true } })); router.push("/setup/number"); }}>{t("Do it later")}</Btn>
+        <Btn onClick={() => router.push("/setup/pack")}>{t("Start packing")}</Btn>
       </Foot>
     </main>
   );

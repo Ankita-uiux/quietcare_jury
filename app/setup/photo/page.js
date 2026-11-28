@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { TopBar, Btn, Foot, Icon, photoToPayload, Spinner, readJson } from "@/components/ui";
@@ -7,6 +8,7 @@ import { setState } from "@/lib/store";
 const STEPS = ["Reading the medicines", "Reading strengths and timings", "Checking for unclear lines"];
 
 export default function PrescriptionPhoto() {
+  const t = useT();
   const input = useRef(null);
   const router = useRouter();
   const [pages, setPages] = useState([]); // [{data,mime,preview}]
@@ -46,7 +48,7 @@ export default function PrescriptionPhoto() {
         <TopBar back={false} />
         <div className="body">
           <img src={pages[0].preview} alt="Your prescription" className="photo" style={{ height: 260 }} />
-          <h1>Reading the prescription</h1>
+          <h1>{t("Reading the prescription")}</h1>
           <div className="card" style={{ display: "flex", flexDirection: "column", gap: 14 }} aria-live="polite">
             {STEPS.map((t, i) => (
               <div key={t} style={{ display: "flex", gap: 12, alignItems: "center", color: i > step ? "var(--ink-3)" : "var(--ink)" }}>
@@ -64,8 +66,8 @@ export default function PrescriptionPhoto() {
     <main className="screen">
       <TopBar step={1} />
       <div className="body">
-        <h1>Photo of the prescription</h1>
-        <p className="sub">Fit the whole page. Good light, no shadow.</p>
+        <h1>{t("Photo of the prescription")}</h1>
+        <p className="sub">{t("Fit the whole page. Good light, no shadow.")}</p>
         {pages.length ? (
           <div style={{ display: "grid", gridTemplateColumns: pages.length > 1 ? "1fr 1fr" : "1fr", gap: 10 }}>
             {pages.map((p, i) => (
@@ -95,10 +97,10 @@ export default function PrescriptionPhoto() {
       </div>
       <Foot>
         {pages.length ? (
-          <Btn onClick={read}>Read {pages.length > 1 ? `${pages.length} pages` : "prescription"}</Btn>
+          <Btn onClick={read}>{pages.length > 1 ? `Read ${pages.length} pages` : t("Read prescription")}</Btn>
         ) : (
           <>
-            <Btn kind="secondary" onClick={() => { input.current.removeAttribute("capture"); input.current.click(); input.current.setAttribute("capture", "environment"); }}>Choose from gallery</Btn>
+            <Btn kind="secondary" onClick={() => { input.current.removeAttribute("capture"); input.current.click(); input.current.setAttribute("capture", "environment"); }}>{t("Choose from gallery")}</Btn>
             <Btn onClick={() => input.current?.click()}><Icon name="camera" color="#fff" /> Take photo</Btn>
           </>
         )}

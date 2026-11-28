@@ -2,28 +2,40 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
+import { useT, LANG_LABEL } from "@/lib/i18n";
 import { Btn, Foot } from "@/components/ui";
 
 export default function Welcome() {
-  const [s, , ready] = useStore();
+  const [s, update, ready] = useStore();
   const router = useRouter();
+  const t = useT();
   useEffect(() => { if (ready && s.callsStarted) router.replace("/home"); }, [ready, s.callsStarted, router]);
+  const lang = s.appLang || "en";
 
   return (
-    <main className="screen" style={{ padding: 0 }}>
+    <main className="screen" style={{ padding: "12px 16px 0" }}>
       <div style={{ position: "relative" }}>
-        <img src="/img/welcome.jpg" alt="A daughter showing her father his medicines on her phone" className="photo" style={{ borderRadius: "0 0 28px 28px", height: "52dvh" }} />
-      </div>
-      <div className="body" style={{ padding: "20px 16px 0", gap: 10 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <img src="/icon.svg" alt="" width={36} height={36} />
-          <span style={{ fontWeight: 700, fontSize: 20, color: "var(--plum)" }}>quietcare</span>
+        <img src="/img/welcome.jpg" alt="A daughter showing her father his medicines on her phone" className="photo"
+          style={{ height: "46dvh", borderRadius: 28, WebkitMaskImage: "linear-gradient(to bottom,#000 72%,transparent)", maskImage: "linear-gradient(to bottom,#000 72%,transparent)" }} />
+        <div role="group" aria-label="App language" style={{ position: "absolute", top: 12, right: 12, background: "#fff", borderRadius: 999, padding: "4px 6px", display: "flex" }}>
+          {Object.entries(LANG_LABEL).map(([k, l], i) => (
+            <button key={k} onClick={() => update({ appLang: k })} aria-pressed={lang === k} className="mr"
+              style={{ border: 0, background: "none", padding: "6px 6px", fontSize: 14, fontWeight: lang === k ? 700 : 500, color: lang === k ? "var(--plum)" : "var(--ink)", cursor: "pointer" }}>
+              {l}{i < 2 ? <span style={{ color: "var(--ink-3)", fontWeight: 400, marginLeft: 6 }}>·</span> : null}
+            </button>
+          ))}
         </div>
-        <h1>Medicines, handled quietly.</h1>
-        <p className="sub">Set up once. We call your parent at every meal.</p>
+        <div style={{ position: "absolute", left: "50%", bottom: -36, transform: "translateX(-50%)", width: 80, height: 80, borderRadius: 20, background: "#fff", display: "grid", placeItems: "center", boxShadow: "0 6px 20px rgba(27,26,25,.12)" }}>
+          <img src="/icon.svg" alt="Quietcare" width={56} height={56} />
+        </div>
+      </div>
+      <div className="body" style={{ alignItems: "center", textAlign: "center", paddingTop: 52, gap: 12 }}>
+        <h1 className="mr" style={{ fontSize: 32 }}>{t("Welcome to Quietcare")}</h1>
+        <p className="sub mr" style={{ maxWidth: 320 }}>{t("Turn your parent’s prescription and available medicines into a clear routine.")}</p>
       </div>
       <Foot>
-        <Btn href="/setup/photo">Add a prescription</Btn>
+        <Btn kind="tertiary" onClick={() => router.push(s.meds.length ? "/home" : "/setup/photo")}><span className="mr">{t("I already have an account")}</span></Btn>
+        <Btn href="/setup/photo"><span className="mr">{t("Add a prescription")}</span></Btn>
       </Foot>
     </main>
   );
