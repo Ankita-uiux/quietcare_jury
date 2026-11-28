@@ -118,7 +118,7 @@ export default function AddPhotos() {
       </div>
       <Foot>
         <div className="grid2">
-          <Btn kind="secondary" disabled={photos.length >= 6} onClick={() => open(true)}>{t("Gallery")}</Btn>
+          <Btn kind="secondary" disabled={photos.length >= 6} onClick={() => open(true)}><Icon name="gallery" /> {t("Gallery")}</Btn>
           <Btn kind={photos.length ? "secondary" : "primary"} disabled={photos.length >= 6} onClick={() => open(false)}><Icon name="camera" color={photos.length ? undefined : "#fff"} /> {t("Camera")}</Btn>
         </div>
         {photos.length > 0 && <Btn onClick={read}>{t("Read")} {photos.length} {photos.length === 1 ? t("photo") : t("photos")}</Btn>}

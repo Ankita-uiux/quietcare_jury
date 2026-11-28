@@ -14,6 +14,7 @@ const paths = {
   phone: <path d="M5 4h3l2 5-2.5 1.5a11 11 0 006 6L15 14l5 2v3a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2" {...P} />,
   camera: <g {...P}><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></g>,
   plus: <path d="M12 5v14M5 12h14" {...P} />,
+  gallery: <g {...P}><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><circle cx="9" cy="10" r="1.8" /><path d="M4 17l5-5 4 4 2.5-2.5L20 17" /></g>,
   print: <g {...P}><path d="M7 9V4h10v5M7 17H5v-6h14v6h-2" /><path d="M7 14h10v6H7z" /></g>,
   share: <g {...P}><path d="M12 3v12M7 8l5-5 5 5" /><path d="M5 13v7h14v-7" /></g>,
   edit: <path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" {...P} />,
