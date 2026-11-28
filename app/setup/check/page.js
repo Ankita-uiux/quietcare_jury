@@ -170,7 +170,7 @@ export default function Check() {
               else setMed(edit.id, { ...edit, unclear: null, confirmed: true });
               setEdit(null);
             }}>Save</Btn>
-            {edit.id !== "new" && <Btn kind="tertiary" onClick={() => { removeMed(edit.id); setEdit(null); }} style={{ color: "var(--alert)" }}>Remove this medicine</Btn>}
+            {edit.id !== "new" && <Btn kind="secondary" onClick={() => { removeMed(edit.id); setEdit(null); }} style={{ color: "var(--alert)" }}>Remove this medicine</Btn>}
           </div>
         )}
       </Sheet>

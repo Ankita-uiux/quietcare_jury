@@ -24,7 +24,7 @@ export default function Start() {
         })}
       </div>
       <Foot>
-        <Btn kind="tertiary" href="/setup/about">{t("Change meal times")}</Btn>
+        <Btn kind="secondary" href="/setup/about">{t("Change meal times")}</Btn>
         <Btn onClick={() => { update({ callsStarted: true }); router.replace("/home"); }}>{t("Start calls")}</Btn>
       </Foot>
     </main>

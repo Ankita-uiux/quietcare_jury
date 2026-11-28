@@ -54,7 +54,7 @@ export default function Pack() {
         ))}
       </div>
       <Foot>
-        <Btn kind="tertiary" onClick={() => router.push("/setup/number")}>Pause and finish later</Btn>
+        <Btn kind="secondary" onClick={() => router.push("/setup/number")}>Pause and finish later</Btn>
         <Btn onClick={done}>{last ? "All packed" : "Done, next medicine"}</Btn>
       </Foot>
     </main>

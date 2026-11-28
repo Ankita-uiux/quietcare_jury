@@ -96,7 +96,7 @@ export default function Strips() {
               <Btn kind="secondary" onClick={() => { input.current.removeAttribute("capture"); input.current.click(); input.current.setAttribute("capture", "environment"); }}><Icon name="gallery" /> Gallery</Btn>
               <Btn onClick={() => input.current?.click()}><Icon name="camera" color="#fff" /> Camera</Btn>
             </div>
-            <Btn kind="tertiary" onClick={() => router.push(s.callsStarted ? "/home" : "/setup/about")}>{t("I’ll do this later")}</Btn>
+            <Btn kind="secondary" onClick={() => router.push(s.callsStarted ? "/home" : "/setup/about")}>{t("I’ll do this later")}</Btn>
           </>
         ) : !busy && (
           <Btn onClick={() => router.push(s.callsStarted ? "/home" : "/setup/about")}>{found.length < daily.length ? "Continue anyway" : "Counts look right"}</Btn>
