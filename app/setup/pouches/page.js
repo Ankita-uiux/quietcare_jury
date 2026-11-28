@@ -39,27 +39,19 @@ export default function Pouches() {
         <h1>{t("Make the pouches")}</h1>
         <p className="sub">About 20 min · {n} zip pouches · scissors</p>
         <Step n={1} img="/img/printer.jpg" title={t("Print the label sheet")}>
-          {printed && <span className="small" style={{ display: "flex", gap: 4, alignItems: "center", color: "var(--afternoon)" }}><Icon name="check" size={14} /> Done</span>}
+          {printed
+            ? <span className="small" style={{ display: "flex", gap: 6, alignItems: "center" }}><span style={{ color: "var(--afternoon)", display: "flex", gap: 4, alignItems: "center", fontWeight: 600 }}><Icon name="check" size={14} /> Printed</span> · <Link href="/labels" className="link" style={{ fontSize: 14 }}>See sheet</Link></span>
+            : <Link href="/labels" className="link" style={{ fontSize: 14, alignSelf: "flex-start" }}>See the sheet</Link>}
         </Step>
         <Step n={2} img="/img/stick-label.jpg" title={t("Stick a label on each pouch")} />
         <Step n={3} img="/img/fill-pouch.jpg" title={t("Put the strips in")} />
         {plan.days > 0 && <p className="small" style={{ margin: 0 }}>Your medicines fill {plan.days} days of pouches.</p>}
       </div>
       <Foot>
-        {printed ? (
-          <>
-            <Btn kind="secondary" onClick={() => { update((st) => ({ ...st, pouches: { ...st.pouches, skipped: true } })); router.push("/setup/number"); }}>{t("Do it later")}</Btn>
-            <Btn onClick={() => router.push("/setup/pack")}>{t("Start packing")}</Btn>
-          </>
-        ) : (
-          <>
-            <div className="grid2">
-              <Btn kind="secondary" onClick={() => { update((st) => ({ ...st, pouches: { ...st.pouches, skipped: true } })); router.push("/setup/number"); }}>{t("Do it later")}</Btn>
-              <Btn kind="secondary" onClick={share}><Icon name="share" size={18} /> Send PDF</Btn>
-            </div>
-            <Btn onClick={() => { update({ labelsPrinted: true }); router.push("/labels"); }}><Icon name="print" size={18} color="#fff" /> Print the label sheet</Btn>
-          </>
-        )}
+        <Btn kind="secondary" onClick={() => { update((st) => ({ ...st, pouches: { ...st.pouches, skipped: true } })); router.push(s.callsStarted ? "/home" : "/setup/number"); }}>{t("Do it later")}</Btn>
+        {printed
+          ? <Btn onClick={() => router.push("/setup/pack")}>{t("Start packing")}</Btn>
+          : <Btn onClick={() => router.push("/labels")}><Icon name="print" size={18} color="#fff" /> Get the label sheet</Btn>}
       </Foot>
     </main>
   );

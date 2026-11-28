@@ -26,7 +26,7 @@ export default function Pack() {
   function done() {
     if (!last) return setI(i + 1);
     update((x) => ({ ...x, pouches: { packedOn: today(), packedUntil: addDays(today(), plan.days), skipped: false } }));
-    router.push("/setup/number");
+    router.push(s.callsStarted ? "/home" : "/setup/number");
   }
 
   return (
@@ -54,7 +54,7 @@ export default function Pack() {
         ))}
       </div>
       <Foot>
-        <Btn kind="secondary" onClick={() => router.push("/setup/number")}>Pause and finish later</Btn>
+        <Btn kind="secondary" onClick={() => router.push(s.callsStarted ? "/home" : "/setup/number")}>Pause and finish later</Btn>
         <Btn onClick={done}>{last ? "All packed" : "Done, next medicine"}</Btn>
       </Foot>
     </main>

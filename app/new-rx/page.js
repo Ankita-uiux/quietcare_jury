@@ -53,6 +53,8 @@ export default function NewRx() {
     const keepOld = d.gone.filter((m) => keep[m.id] === "yes" || keep[m.id] === "ask");
     setState((st) => ({ ...st,
       rx: res.rx,
+      labelsPrinted: false,
+      pouches: { packedOn: null, packedUntil: null, skipped: false },
       meds: [
         ...res.meds.map((n) => { const o = st.meds.find((m) => base(m.name) === base(n.name)); return { ...n, confirmed: !n.unclear, stock: o?.stock ?? null, look: o?.look, lookMr: o?.lookMr }; }),
         ...keepOld.map((m) => ({ ...m, askDoctor: keep[m.id] === "ask" })),
