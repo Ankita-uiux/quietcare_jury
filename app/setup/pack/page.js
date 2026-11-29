@@ -36,43 +36,35 @@ export default function Pack() {
       <TopBar right={<span className="small" style={{ minWidth: 92, textAlign: "right" }}>Pouch {i + 1} of {pouches.length}</span>} />
       <div className="body">
         <h1>Fill the {SLOT[p.slot].en.toLowerCase()} pouch</h1>
-        <p className="sub">Pick up the highlighted strips. Put them in the {SLOT[p.slot].mr} pouch.</p>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ flex: "0 0 200px" }}><LabelCard slot={p.slot} meds={s.meds} parent={s.parent} compact /></div>
+          <span className="sub" style={{ fontSize: 15 }}>Put these strips in the pouch with this label</span>
+        </div>
 
         {photo ? (
           <div style={{ position: "relative", borderRadius: 20, overflow: "hidden", background: "#1B1A19" }}>
             <img src={photo} alt="Your medicines, with the ones for this pouch highlighted" style={{ width: "100%", display: "block", opacity: boxes.length ? 0.25 : 0.6 }} />
             {p.items.map((it, k) => {
               const b = meds[it.id]?.stripBox; if (!b) return null;
-              return <Spot key={it.id} src={photo} box={b} n={k + 1} done={!!done[it.id]} />;
+              return <Spot key={it.id} src={photo} box={b} n={k + 1} done={false} />;
             })}
             {boxes.length === 0 && <div style={{ position: "absolute", left: 12, right: 12, bottom: 12, background: "rgba(255,255,255,.95)", borderRadius: 12, padding: "10px 12px", fontSize: 14 }}>These medicines aren’t in your photo. Find them by name below.</div>}
           </div>
-        ) : (
-          <div style={{ maxWidth: 300 }}><LabelCard slot={p.slot} meds={s.meds} parent={s.parent} compact /></div>
-        )}
+        ) : null}
 
-        <div className="list">
-          {p.items.map((it, k) => {
-            const m = meds[it.id];
-            return (
-              <button key={it.id} className="row" onClick={() => setDone({ ...done, [it.id]: !done[it.id] })} aria-pressed={!!done[it.id]}>
-                <span style={{ width: 28, height: 28, borderRadius: 14, background: done[it.id] ? "var(--sunken)" : "var(--plum)", color: done[it.id] ? "var(--ink-3)" : "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 14, flex: "none" }}>{k + 1}</span>
-                <span className="grow" style={{ opacity: done[it.id] ? 0.5 : 1 }}>
-                  <div style={{ fontWeight: 700, fontSize: 17 }}>{it.name}</div>
-                  <div className="small">Cut {it.total} {it.total === 1 ? "tablet" : "tablets"}</div>
-                </span>
-                <span className="circlebtn" aria-hidden="true" style={done[it.id] ? { background: "var(--plum)", borderColor: "var(--plum)" } : {}}>
-                  {done[it.id] && <Icon name="check" color="#fff" />}
-                </span>
-              </button>
-            );
-          })}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          {p.items.map((it, k) => (
+            <span key={it.id} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "var(--surface)", borderRadius: 999, padding: "4px 12px 4px 4px", fontSize: 15 }}>
+              <span style={{ width: 24, height: 24, borderRadius: 12, background: "var(--plum)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 13 }}>{k + 1}</span>
+              <b>{it.name}</b><span className="small">× {it.total}</span>
+            </span>
+          ))}
         </div>
-        <p className="small" style={{ margin: 0, display: "flex", gap: 6, alignItems: "center" }}><Icon name="scissors" size={16} /> Keep each tablet in its foil. Tap a medicine once it is in.</p>
+        <p className="small" style={{ margin: 0, display: "flex", gap: 6, alignItems: "center" }}><Icon name="scissors" size={16} /> Keep each tablet in its foil.</p>
       </div>
       <Foot>
         <Btn kind="secondary" onClick={leave}>Pause and finish later</Btn>
-        <Btn disabled={!allIn} onClick={next}>{allIn ? (last ? "All pouches done" : `Next: ${SLOT[pouches[i + 1].slot].en.toLowerCase()} pouch`) : `${p.items.filter((it) => done[it.id]).length} of ${p.items.length} in the pouch`}</Btn>
+        <Btn onClick={next}>{last ? "All pouches done" : `Pouch done · next: ${SLOT[pouches[i + 1].slot].en.toLowerCase()}`}</Btn>
       </Foot>
     </main>
   );
