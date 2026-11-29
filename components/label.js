@@ -20,11 +20,23 @@ export function MealPicto({ food = "after", color = "#fff", size = 56 }) {
   return <svg width={size} height={(size * 24) / w} viewBox={`0 0 ${w} 24`} aria-hidden="true">{kids}</svg>;
 }
 
-export function LabelCard({ slot, meds, parent, compact }) {
+export function LabelCard({ slot, meds, parent, compact, mini }) {
   const s = SLOT[slot];
   const list = medsForSlot(meds, slot);
   const food = slot === "bedtime" ? "after" : list.some((m) => m.food === "before") ? "before" : list.some((m) => m.food === "with") ? "with" : "after";
   const mrSub = slot === "bedtime" ? s.mrMeal : food === "before" ? s.mrBefore : s.mrMeal;
+  if (mini) return (
+    <div style={{ display: "inline-flex", alignItems: "stretch", background: "#fff", border: "1px dashed #999", borderRadius: 8, overflow: "hidden" }}>
+      <div style={{ background: s.colour, padding: "6px 10px", display: "flex", alignItems: "center", gap: 6, WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" }}>
+        <Icon name={slot} color="#fff" size={22} />
+        {slot !== "bedtime" && <MealPicto food={food} size={30} />}
+      </div>
+      <div style={{ padding: "6px 12px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+        <div className="mr" style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.1 }}>{s.mr}</div>
+        <div className="mr" style={{ fontSize: 12, color: "#57534E" }}>{mrSub}</div>
+      </div>
+    </div>
+  );
   return (
     <div style={{ display: "flex", background: "#fff", border: "1px dashed #999", borderRadius: 8, overflow: "hidden", minHeight: compact ? 120 : 216, breakInside: "avoid" }}>
       <div style={{ background: s.colour, width: compact ? 56 : 80, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, flex: "none", WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" }}>

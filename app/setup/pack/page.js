@@ -36,11 +36,19 @@ export default function Pack() {
       <TopBar right={<span className="small" style={{ minWidth: 92, textAlign: "right" }}>Pouch {i + 1} of {pouches.length}</span>} />
       <div className="body">
         <h1>Fill the {SLOT[p.slot].en.toLowerCase()} pouch</h1>
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ flex: "0 0 200px" }}><LabelCard slot={p.slot} meds={s.meds} parent={s.parent} compact /></div>
-          <span className="sub" style={{ fontSize: 15 }}>Put these strips in the pouch with this label</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <LabelCard slot={p.slot} meds={s.meds} parent={s.parent} mini />
+          <span className="small">← pouch with this label</span>
         </div>
-
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          {p.items.map((it, k) => (
+            <span key={it.id} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "var(--surface)", borderRadius: 999, padding: "3px 10px 3px 3px", fontSize: 14 }}>
+              <span style={{ width: 24, height: 24, borderRadius: 12, background: "var(--plum)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 13 }}>{k + 1}</span>
+              <b>{it.name}</b><span className="small">× {it.total}</span>
+            </span>
+          ))}
+        </div>
+        
         {photo ? (
           <div style={{ position: "relative", borderRadius: 20, overflow: "hidden", background: "#1B1A19" }}>
             <img src={photo} alt="Your medicines, with the ones for this pouch highlighted" style={{ width: "100%", display: "block", opacity: boxes.length ? 0.25 : 0.6 }} />
@@ -52,14 +60,6 @@ export default function Pack() {
           </div>
         ) : null}
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {p.items.map((it, k) => (
-            <span key={it.id} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "var(--surface)", borderRadius: 999, padding: "4px 12px 4px 4px", fontSize: 15 }}>
-              <span style={{ width: 24, height: 24, borderRadius: 12, background: "var(--plum)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 13 }}>{k + 1}</span>
-              <b>{it.name}</b><span className="small">× {it.total}</span>
-            </span>
-          ))}
-        </div>
         <p className="small" style={{ margin: 0, display: "flex", gap: 6, alignItems: "center" }}><Icon name="scissors" size={16} /> Keep each tablet in its foil.</p>
       </div>
       <Foot>
