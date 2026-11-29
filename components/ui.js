@@ -22,6 +22,7 @@ const paths = {
   speaker: <g {...P}><path d="M4 9h4l5-4v14l-5-4H4z" /><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11" /></g>,
   scissors: <g {...P}><circle cx="6" cy="7" r="2.5" /><circle cx="6" cy="17" r="2.5" /><path d="M8 8.5L20 18M8 15.5L20 6" /></g>,
   info: <g {...P}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8v.01" /></g>,
+  home: <path d="M4 11l8-7 8 7M6 9.5V20h12V9.5" {...P} />,
   close: <path d="M6 6l12 12M18 6L6 18" {...P} />,
   calendar: <g {...P}><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></g>,
   bag: <g {...P}><path d="M5 8h14l-1 12H6z" /><path d="M9 8V6a3 3 0 016 0v2" /></g>,
@@ -40,12 +41,19 @@ export function Icon({ name, size = 22, color, style }) {
   );
 }
 
+function homeHref() { try { const s = JSON.parse(localStorage.getItem("quietcare.v1") || "{}"); return s.callsStarted ? "/home" : "/"; } catch { return "/"; } }
+function HomeBtn() {
+  const router = useRouter();
+  const [show, setShow] = useState(false);
+  useEffect(() => { setShow(homeHref() === "/home" && location.pathname !== "/home"); }, []);
+  return show ? <button className="iconbtn" aria-label="Home" onClick={() => router.push("/home")}><Icon name="home" /></button> : null;
+}
 export function TopBar({ step, total = 4, back = true, right }) {
   const router = useRouter();
   return (
     <div className="topbar">
       {back ? (
-        <button className="iconbtn" aria-label="Back" onClick={() => router.back()}>
+        <button className="iconbtn" aria-label="Back" onClick={() => (typeof window !== "undefined" && window.history.length > 1 ? router.back() : router.push(homeHref()))}>
           <Icon name="back" />
         </button>
       ) : null}
@@ -58,6 +66,7 @@ export function TopBar({ step, total = 4, back = true, right }) {
         </>
       ) : <div style={{ flex: 1 }} />}
       {right}
+      {!step && <HomeBtn />}
     </div>
   );
 }
@@ -110,6 +119,7 @@ export function Sheet({ open, onClose, children, label }) {
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}>
         <div className="grabber" />
+        <button className="iconbtn" aria-label="Close" onClick={onClose} style={{ position: "absolute", top: 14, right: 14, width: 40, height: 40 }}><Icon name="close" size={18} /></button>
         {children}
       </div>
     </div>

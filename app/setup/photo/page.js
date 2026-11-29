@@ -6,7 +6,7 @@ import { TopBar, Btn, Foot, Icon, photoToPayload, Spinner, readJson } from "@/co
 import { setState } from "@/lib/store";
 import { identify, demoResult } from "@/lib/demo";
 
-const STEPS = ["Sorting your photos", "Reading the prescription", "Matching your strips", "Checking for unclear lines"];
+const STEPS = ["Checking the photos", "Reading the prescription", "Matching your strips", "Checking for unclear lines"];
 
 export default function AddPhotos() {
   const t = useT();
@@ -16,6 +16,7 @@ export default function AddPhotos() {
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
   const [err, setErr] = useState("");
+  const [bad, setBad] = useState(null); // {noRx, items:[{i,what}]}
 
   async function onFile(e) {
     const files = [...(e.target.files || [])];
@@ -34,11 +35,23 @@ export default function AddPhotos() {
 
   async function read() {
     setBusy(true); setErr(""); setStep(0);
-    const timers = [600, 1200, 1800].map((ms, i) => setTimeout(() => setStep(i + 1), ms));
+    let timers = [];
     try {
       const keys = await Promise.all(photos.map((p) => identify(p.preview)));
       console.log("[quietcare] photo keys", keys);
       let json = demoResult(keys);
+      if (!json) {
+        const cr = await fetch("/api/check-photos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: photos.map(({ data, mime }) => ({ data, mime })) }) });
+        const cj = await readJson(cr);
+        if (cr.ok && !cj.error) {
+          const list = cj.photos || [];
+          const others = list.filter((p) => p.kind === "other").map((p) => ({ i: +p.index, what: p.what || "" }));
+          const noRx = !list.some((p) => p.kind === "prescription" || p.kind === "both");
+          if (noRx || others.length) { setBad({ noRx, items: others }); setBusy(false); return; }
+        }
+      }
+      setStep(1);
+      timers = [1200, 2400].map((ms, i) => setTimeout(() => setStep(i + 2), ms));
       const src = (i) => (json?.model === "pre-read" && keys[i] ? `/demo/${keys[i]}.jpg` : photos[i].preview);
       if (json) { await new Promise((r) => setTimeout(r, 2200)); }
       else {
@@ -84,6 +97,31 @@ export default function AddPhotos() {
             ))}
           </div>
         </div>
+      </main>
+    );
+  }
+
+  if (bad) {
+    const shown = bad.items.length ? bad.items : [];
+    return (
+      <main className="screen">
+        <TopBar back={false} />
+        <div className="body">
+          <h1>{bad.noRx ? t("This isn't a prescription") : t("One photo doesn't belong")}</h1>
+          <p className="sub">{bad.noRx ? t("Add a photo of the doctor's prescription page.") : t("Remove it and read again.")}</p>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            {(shown.length ? shown : photos.map((_, i) => ({ i, what: "" }))).map(({ i, what }) => photos[i] && (
+              <div key={i} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <img src={photos[i].preview} alt="" className="photo" style={{ height: 180, objectFit: "cover", outline: "3px solid var(--red, #B42318)", outlineOffset: -3 }} />
+                {what && <span className="small">{t("Looks like")}: {what}</span>}
+              </div>
+            ))}
+          </div>
+        </div>
+        <Foot>
+          <Btn kind="secondary" onClick={() => setBad(null)}>{t("Back to photos")}</Btn>
+          <Btn onClick={() => { setPhotos((ps) => ps.filter((_, j) => !bad.items.some((x) => x.i === j))); setBad(null); }}>{bad.items.length ? t("Remove and add another") : t("Add the prescription")}</Btn>
+        </Foot>
       </main>
     );
   }
