@@ -19,7 +19,7 @@ export async function GET(req) {
   const key = process.env.GEMINI_API_KEY;
   if (!text || !key) return new Response("no", { status: 400 });
   const ck = lang + "|" + text;
-  if (cache.has(ck)) return new Response(cache.get(ck), { headers: { "Content-Type": "audio/wav", "Cache-Control": "public, max-age=31536000, immutable" } });
+  if (cache.has(ck)) return new Response(cache.get(ck), { headers: { "Content-Type": "audio/wav", "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable" } });
   const prompt = `Say this in ${LANG[lang] || "Marathi"}, warmly and slowly, like a kind young woman calling an elderly parent. Native pronunciation. Read exactly:\n${text}`;
   for (const model of MODELS) {
     try {
@@ -36,7 +36,7 @@ export async function GET(req) {
       const rate = +(/rate=(\d+)/.exec(d.mimeType || d.mime_type || "")?.[1] || 24000);
       const out = wav(Buffer.from(d.data, "base64"), rate);
       cache.set(ck, out);
-      return new Response(out, { headers: { "Content-Type": "audio/wav", "Cache-Control": "public, max-age=31536000, immutable" } });
+      return new Response(out, { headers: { "Content-Type": "audio/wav", "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable" } });
     } catch {}
   }
   return new Response("tts failed", { status: 502 });
