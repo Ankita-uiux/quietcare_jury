@@ -8,7 +8,7 @@ export async function POST(req) {
   const sc = callScript(parent, meds, slot);
   const lang = parent.language === "en" ? "en-IN" : parent.language === "hi" ? "hi-IN" : "mr-IN";
   const base = process.env.PUBLIC_URL || new URL(req.url).origin;
-  const q = new URLSearchParams({ g: sc.greet, w: sc.what, a: sc.ask, t: sc.thanks, l: sc.later, h: sc.help, n: sc.notEaten, lang, slot, name: parent.name || "" });
+  const q = new URLSearchParams({ g: sc.greet, a: sc.ask, t: sc.thanks, l: sc.later, h: sc.help, n: sc.notEaten, lang, slot, name: parent.name || "" });
   try {
     const call = await twilio("Calls", { To: to.replace(/[^\d+]/g, ""), From: process.env.TWILIO_FROM, Url: `${base}/api/voice?${q}`, Method: "POST" });
     return Response.json({ ok: true, sid: call.sid });

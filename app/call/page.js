@@ -3,7 +3,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useStore, setState, today } from "@/lib/store";
 import { callScript, medsForSlot, SLOT, intentOf } from "@/lib/medicine";
-import { speak, listen, canListen, stopAll } from "@/lib/voice";
+import { speak, listen, canListen, stopAll, preload } from "@/lib/voice";
 import { Icon } from "@/components/ui";
 
 // The parent's phone, simulated: incoming call → script → reply by voice or keypad.
@@ -21,22 +21,22 @@ function CallInner() {
   const running = useRef(false);
   const attempt = useRef(0);
 
+  const [langO, setLangO] = useState(null);
   useEffect(() => () => stopAll(), []);
   if (!ready) return null;
-  const lang = s.parent.language || "mr";
-  const sc = callScript(s.parent, s.meds, slot);
+  const lang = langO || s.parent.language || "mr";
+  const sc = callScript(s.parent, s.meds, slot, lang);
   const purposeLine = medsForSlot(s.meds, slot).map((m) => `${m.nameMr || m.name} ${m.purposeMr || ""}`).join(". ");
 
-  async function say(t) { setLine(t); await speak(t, lang, attempt.current > 0 ? 0.8 : 0.92); }
+  if (typeof window !== "undefined" && attempt.pre !== lang) { attempt.pre = lang; preload([sc.greet, sc.ask, sc.thanks, sc.no, sc.later, sc.notEaten, sc.help, sc.again], lang); }
+  async function say(t) { setLine(t); await speak(t, lang, attempt.current > 0 ? 0.85 : 1); }
 
   async function converse() {
     if (running.current) return;
     running.current = true;
     setPhase("talking");
     await say(sc.greet);
-    if (isTest) await say("हे तुमच्या औषधांसाठीचे फोन असतील. चालेल का?");
-    await say(sc.what);
-    await ask();
+        await ask();
   }
 
   async function ask() {
@@ -53,10 +53,10 @@ function CallInner() {
     if (intent === "later") { await say(sc.later); return finish("later", said); }
     if (intent === "not_eaten") { await say(sc.notEaten); return finish("not_eaten", said); }
     if (intent === "help") { await say(sc.help); return finish("help", said); }
-    if (intent === "purpose") { setState((st) => ({ ...st, asks: [...(st.asks || []), { at: new Date().toISOString(), slot, said }] })); await say(purposeLine || "डॉक्टरांनी दिलेली औषधे आहेत."); return ask(); }
-    if (intent === "no") { await say("ठीक आहे. घेतल्यावर कळवा. मी घरच्यांना सांगते."); return finish("missed", said); }
+    if (intent === "purpose") { setState((st) => ({ ...st, asks: [...(st.asks || []), { at: new Date().toISOString(), slot, said }] })); await say(purposeLine || sc.purposeFallback); return ask(); }
+    if (intent === "no") { await say(sc.no); return finish("missed", said); }
     attempt.current += 1;
-    if (attempt.current < 2) { await say("माफ करा, पुन्हा सांगा. घेतल्या असतील तर एक दाबा, नंतर असेल तर दोन."); return ask(); }
+    if (attempt.current < 2) { await say(sc.again); return ask(); }
     setPhase("listening"); setLine("Press 1 if taken, 2 for later");
   }
 
@@ -106,6 +106,13 @@ function CallInner() {
       )}
 
       <div style={{ flex: 1 }} />
+      {phase === "ringing" && (
+        <div role="group" aria-label="Call language" style={{ display: "flex", gap: 6, background: "rgba(255,255,255,.1)", borderRadius: 999, padding: 4, marginBottom: 28 }}>
+          {[["mr", "मराठी"], ["hi", "हिंदी"], ["en", "English"]].map(([k, l]) => (
+            <button key={k} aria-pressed={lang === k} onClick={() => setLangO(k)} style={{ border: 0, borderRadius: 999, padding: "8px 14px", fontSize: 15, background: lang === k ? "#fff" : "transparent", color: lang === k ? "#33214F" : "#fff", fontWeight: 600 }}>{l}</button>
+          ))}
+        </div>
+      )}
       {phase === "ringing" && (
         <div style={{ display: "flex", justifyContent: "space-between", width: "100%", maxWidth: 300 }}>
           {btn("#DC3434", "phone", "Decline", decline, 135)}
