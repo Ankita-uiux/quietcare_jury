@@ -17,7 +17,7 @@ export default function Welcome() {
       <div style={{ position: "relative" }}>
         <img src="/img/welcome.jpg" alt="A daughter showing her father his medicines on her phone" className="photo"
           style={{ height: "46dvh", borderRadius: 28, WebkitMaskImage: "linear-gradient(to bottom,#000 72%,transparent)", maskImage: "linear-gradient(to bottom,#000 72%,transparent)" }} />
-        <div role="group" aria-label="App language" style={{ position: "absolute", top: 12, right: 12, background: "#fff", borderRadius: 999, padding: "4px 6px", display: "flex" }}>
+        <div role="group" aria-label="App language" data-notr style={{ position: "absolute", top: 12, right: 12, background: "#fff", borderRadius: 999, padding: "4px 6px", display: "flex" }}>
           {Object.entries(LANG_LABEL).map(([k, l], i) => (
             <button key={k} onClick={() => update({ appLang: k })} aria-pressed={lang === k} className="mr"
               style={{ border: 0, background: "none", padding: "6px 6px", fontSize: 14, fontWeight: lang === k ? 700 : 500, color: lang === k ? "var(--plum)" : "var(--ink)", cursor: "pointer" }}>

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useStore, resetAll, today } from "@/lib/store";
+import { useStore, setState, resetAll, today } from "@/lib/store";
 import { TopBar, Icon, Sheet, Btn } from "@/components/ui";
 import { fmtTime, SLOTS, SLOT, medsForSlot } from "@/lib/medicine";
 
@@ -68,6 +68,14 @@ export default function Settings() {
         <div className="list">
           <Row label="Medicines" value={`${s.meds.length}`} href="/setup/check" />
           <Row label="Labels" value="Print" href="/labels" />
+        </div>
+        <div className="list">
+          <div className="row" style={{ gap: 8 }}>
+            <span className="grow">App language</span>
+            {[["en", "English"], ["mr", "मराठी"], ["hi", "हिंदी"]].map(([k, l]) => (
+              <button key={k} className="chip" data-notr aria-pressed={(s.appLang || "en") === k} onClick={() => setState((st) => ({ ...st, appLang: k }))}>{l}</button>
+            ))}
+          </div>
         </div>
         <div className="list">
           <button className="row" onClick={demoMiss}><span className="grow">Demo: simulate 2 missed calls</span></button>

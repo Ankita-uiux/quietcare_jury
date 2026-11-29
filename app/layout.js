@@ -1,4 +1,5 @@
 import "./globals.css";
+import AutoTranslate from "@/components/autotranslate";
 
 export const metadata = {
   title: "Quietcare",
@@ -22,6 +23,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <div className="app">{children}</div>
+        <AutoTranslate />
       </body>
     </html>
   );
